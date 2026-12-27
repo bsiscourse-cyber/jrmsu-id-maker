@@ -83,6 +83,27 @@ export const drawContainedImage = (ctx, image, cx, cy, maxW, maxH) => {
   ctx.drawImage(image, cx - w / 2, cy - h / 2, w, h);
 };
 
+export const drawTransformedSignature = (ctx, image, cx, cy, baseW, baseH, adjust = {}) => {
+  if (!image || !image.width || !image.height) return;
+  const userScale = Math.min(2.4, Math.max(0.4, adjust?.scale ?? 1.15));
+  const rotationDeg = Math.min(35, Math.max(-35, adjust?.rotation ?? 0));
+  const offsetY = Math.min(60, Math.max(-60, adjust?.offsetY ?? 0));
+
+  const maxW = baseW * userScale;
+  const maxH = baseH * userScale;
+  const fit = Math.min(maxW / image.width, maxH / image.height);
+  const w = image.width * fit;
+  const h = image.height * fit;
+
+  ctx.save();
+  ctx.translate(cx, cy + offsetY);
+  if (rotationDeg !== 0) {
+    ctx.rotate((rotationDeg * Math.PI) / 180);
+  }
+  ctx.drawImage(image, -w / 2, -h / 2, w, h);
+  ctx.restore();
+};
+
 export const drawPhotoPlaceholder = (ctx, x, y, w, h) => {
   ctx.save();
   const bg = ctx.createLinearGradient(x, y, x, y + h);

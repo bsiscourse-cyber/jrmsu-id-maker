@@ -1,10 +1,10 @@
 import {
-  drawContainedImage,
   drawCoverImage,
   drawDefaultSeal,
   drawDefaultSignature,
   drawPhotoPlaceholder,
   drawRoundedRect,
+  drawTransformedSignature,
   fitTextSize,
   wrapLines
 } from './canvasUtils.js';
@@ -276,7 +276,15 @@ export const JRMSU_CLASSIC_TEMPLATE = {
 
     // President signature overlapping neatly near top of footer
     if (assets.presidentSignature && assets.presidentSignature.width && assets.presidentSignature.height) {
-      drawContainedImage(ctx, assets.presidentSignature, cx, 1262, 460, 120);
+      drawTransformedSignature(
+        ctx,
+        assets.presidentSignature,
+        cx,
+        1264,
+        480,
+        136,
+        data.signatureAdjustments?.presidentSignature
+      );
     } else if (cleanText(data.presidentName)) {
       drawDefaultSignature(ctx, cx, 1264, 440, 112, 0);
     }
@@ -405,7 +413,15 @@ export const JRMSU_CLASSIC_TEMPLATE = {
     // 5. Student's Signature section
     const sigLineY = 668;
     if (assets.studentSignature && assets.studentSignature.width && assets.studentSignature.height) {
-      drawContainedImage(ctx, assets.studentSignature, cx, sigLineY - 46, 520, 134);
+      drawTransformedSignature(
+        ctx,
+        assets.studentSignature,
+        cx,
+        sigLineY - 46,
+        560,
+        156,
+        data.signatureAdjustments?.studentSignature
+      );
     }
     ctx.strokeStyle = '#3c3c39';
     ctx.lineWidth = 2.4;
@@ -422,11 +438,11 @@ export const JRMSU_CLASSIC_TEMPLATE = {
     }
 
     // 6. Stacked school signatories
-    const drawSignatory = (name, title, sigImage, baseY, variant) => {
+    const drawSignatory = (name, title, sigImage, sigAdjust, baseY, variant) => {
       const cleanName = cleanText(name);
       const cleanTitle = cleanText(title);
       if (sigImage && sigImage.width && sigImage.height) {
-        drawContainedImage(ctx, sigImage, cx, baseY - 52, 380, 118);
+        drawTransformedSignature(ctx, sigImage, cx, baseY - 52, 430, 136, sigAdjust);
       } else if (cleanName) {
         drawDefaultSignature(ctx, cx, baseY - 52, 310, 96, variant);
       }
@@ -460,8 +476,22 @@ export const JRMSU_CLASSIC_TEMPLATE = {
       }
     };
 
-    drawSignatory(data.officialOneName, data.officialOneTitle, assets.officialOneSignature, 876, 1);
-    drawSignatory(data.officialTwoName, data.officialTwoTitle, assets.officialTwoSignature, 1068, 2);
+    drawSignatory(
+      data.officialOneName,
+      data.officialOneTitle,
+      assets.officialOneSignature,
+      data.signatureAdjustments?.officialOneSignature,
+      876,
+      1
+    );
+    drawSignatory(
+      data.officialTwoName,
+      data.officialTwoTitle,
+      assets.officialTwoSignature,
+      data.signatureAdjustments?.officialTwoSignature,
+      1068,
+      2
+    );
 
     // 7. Bottom crimson NON-TRANSFERABLE notice bar (omitting QR code sticker)
     const barX = 56;

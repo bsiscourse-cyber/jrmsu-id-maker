@@ -18,6 +18,7 @@ const EditorPanel = ({
   onSideChange,
   onDataChange,
   onAssetChange,
+  onSignatureAdjust,
   onOpenSettings,
   onReset,
   onDownload
@@ -172,7 +173,9 @@ const EditorPanel = ({
               <SignatureUploader
                 label="Student Signature"
                 value={assets.studentSignature || null}
+                adjustment={data.signatureAdjustments?.studentSignature}
                 onChange={url => onAssetChange('studentSignature', url)}
+                onAdjustmentChange={adj => onSignatureAdjust?.('studentSignature', adj)}
               />
             </div>
           </section>

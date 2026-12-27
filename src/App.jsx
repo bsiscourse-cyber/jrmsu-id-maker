@@ -35,6 +35,16 @@ const App = () => {
     setAssets(prev => ({ ...prev, [key]: value }));
   }, []);
 
+  const handleSignatureAdjust = useCallback((key, adjustment) => {
+    setData(prev => ({
+      ...prev,
+      signatureAdjustments: {
+        ...(prev.signatureAdjustments || {}),
+        [key]: adjustment
+      }
+    }));
+  }, []);
+
   const handleLanyardChange = useCallback((key, value) => {
     setLanyardStyle(prev => ({ ...prev, [key]: value }));
   }, []);
@@ -70,6 +80,7 @@ const App = () => {
         onSideChange={setSide}
         onDataChange={handleDataChange}
         onAssetChange={handleAssetChange}
+        onSignatureAdjust={handleSignatureAdjust}
         onOpenSettings={() => setSettingsOpen(true)}
         onReset={handleReset}
         onDownload={handleDownload}
@@ -116,6 +127,7 @@ const App = () => {
         lanyardStyle={lanyardStyle}
         onDataChange={handleDataChange}
         onAssetChange={handleAssetChange}
+        onSignatureAdjust={handleSignatureAdjust}
         onLanyardChange={handleLanyardChange}
         onClose={() => setSettingsOpen(false)}
       />

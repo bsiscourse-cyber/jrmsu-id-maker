@@ -40,6 +40,7 @@ const SettingsModal = ({
   lanyardStyle,
   onDataChange,
   onAssetChange,
+  onSignatureAdjust,
   onLanyardChange,
   onClose
 }) => {
@@ -142,7 +143,9 @@ const SettingsModal = ({
                     label="President Signature"
                     compact
                     value={assets.presidentSignature || null}
+                    adjustment={data.signatureAdjustments?.presidentSignature}
                     onChange={url => onAssetChange('presidentSignature', url)}
+                    onAdjustmentChange={adj => onSignatureAdjust?.('presidentSignature', adj)}
                   />
                 </div>
               </div>
@@ -171,7 +174,9 @@ const SettingsModal = ({
                     label="Signatory 1 Signature"
                     compact
                     value={assets.officialOneSignature || null}
+                    adjustment={data.signatureAdjustments?.officialOneSignature}
                     onChange={url => onAssetChange('officialOneSignature', url)}
+                    onAdjustmentChange={adj => onSignatureAdjust?.('officialOneSignature', adj)}
                   />
                 </div>
               </div>
@@ -200,7 +205,9 @@ const SettingsModal = ({
                     label="Signatory 2 Signature"
                     compact
                     value={assets.officialTwoSignature || null}
+                    adjustment={data.signatureAdjustments?.officialTwoSignature}
                     onChange={url => onAssetChange('officialTwoSignature', url)}
+                    onAdjustmentChange={adj => onSignatureAdjust?.('officialTwoSignature', adj)}
                   />
                 </div>
               </div>
