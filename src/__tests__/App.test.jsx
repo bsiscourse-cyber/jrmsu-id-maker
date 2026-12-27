@@ -106,27 +106,4 @@ describe('App integration', () => {
     await user.click(screen.getByRole('button', { name: /reset/i }));
     expect(screen.getByLabelText(/full name/i)).toHaveValue('ROLDAN J. TURTOR');
   });
-
-  it('switches between 3D Lanyard and Lanyard Badge ID types while keeping JRMSU card faces and Front/Back synced', async () => {
-    const user = userEvent.setup();
-    render(<App />);
-
-    // Switch to Lanyard Badge from the sidebar ID Type selector
-    const badgeButtons = screen.getAllByRole('button', { name: /lanyard badge/i });
-    await user.click(badgeButtons[0]);
-
-    await waitFor(() => {
-      expect(screen.getByRole('button', { name: /badge\. drag to swing/i })).toBeInTheDocument();
-    });
-
-    // Both JRMSU front and back images are mounted on the two 3D CSS faces
-    expect(screen.getByAltText(/student id front preview/i)).toBeInTheDocument();
-    expect(screen.getByAltText(/student id back preview/i)).toBeInTheDocument();
-
-    // Pressing Enter on the badge flips to back and syncs the sidebar to Back inputs
-    const badgeCard = screen.getByRole('button', { name: /badge\. drag to swing/i });
-    badgeCard.focus();
-    await user.keyboard('{Enter}');
-    expect(screen.getByLabelText(/contact person/i)).toBeInTheDocument();
-  });
 });

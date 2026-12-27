@@ -1,6 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
 import Lanyard from './components/Lanyard/Lanyard.jsx';
-import LanyardBadge from './components/ui/LanyardBadge.jsx';
 import EditorPanel from './components/EditorPanel.jsx';
 import DeviceCounter from './components/DeviceCounter.jsx';
 import SettingsModal from './components/SettingsModal.jsx';
@@ -20,7 +19,6 @@ const App = () => {
   const [templateId] = useState(DEFAULT_TEMPLATE_ID);
   const template = useMemo(() => getTemplateById(templateId), [templateId]);
 
-  const [idType, setIdType] = useState('lanyard-3d');
   const [data, setData] = useState(() => ({ ...template.defaultData }));
   const [assets, setAssets] = useState({});
   const [lanyardStyle, setLanyardStyle] = useState(() => ({ ...template.defaultLanyard }));
@@ -77,11 +75,9 @@ const App = () => {
     <div className="studio-shell">
       <EditorPanel
         templateName={template.name}
-        idType={idType}
         side={side}
         data={data}
         assets={assets}
-        onIdTypeChange={setIdType}
         onSideChange={setSide}
         onDataChange={handleDataChange}
         onAssetChange={handleAssetChange}
@@ -95,34 +91,7 @@ const App = () => {
         <div className="stage-grid-bg" aria-hidden="true" />
         <DeviceCounter />
 
-        {idType === 'lanyard-badge' ? (
-          <LanyardBadge
-            className="stage-lanyard"
-            front={
-              frontUrl ? (
-                <img src={frontUrl} alt="Student ID front preview" className="lanyard-badge-face-img" />
-              ) : undefined
-            }
-            back={
-              backUrl ? (
-                <img src={backUrl} alt="Student ID back preview" className="lanyard-badge-face-img" />
-              ) : undefined
-            }
-            strapColor={lanyardStyle.strapColor}
-            strapImage={strapUrl || undefined}
-            inkColor="#f4ca26"
-            strapText={data.university || 'Jose Rizal Memorial State University'}
-            strapLabel={(data.campus || 'Tampilisan Campus').toUpperCase()}
-            metal={lanyardStyle.metal}
-            cornerRadius={lanyardStyle.cornerRadius ?? 0.12}
-            aspectRatio={(template.height || 1440) / (template.width || 1024)}
-            cardWidth={256}
-            height="100%"
-            flipButton={false}
-            side={side}
-            onSideChange={setSide}
-          />
-        ) : webglUnavailable ? (
+        {webglUnavailable ? (
           <div className="stage-fallback">
             {activePreviewUrl && (
               <img
@@ -151,12 +120,7 @@ const App = () => {
           />
         )}
 
-        <StageControls
-          side={side}
-          onSideChange={setSide}
-          idType={idType}
-          onIdTypeChange={setIdType}
-        />
+        <StageControls side={side} onSideChange={setSide} />
       </main>
 
       <SettingsModal

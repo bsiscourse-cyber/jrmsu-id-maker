@@ -84,60 +84,6 @@
   background: var(--surface-subtle);
 }
 
-.editor-type-block {
-  padding: 14px 20px 12px;
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.editor-block-label {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--ink-subtle);
-}
-
-.editor-type-switch {
-  padding: 3px;
-  background: var(--surface-subtle);
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 3px;
-}
-
-.editor-type-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--ink-muted);
-  padding: 7px 8px;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 150ms ease, color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
-}
-
-.editor-type-btn:hover {
-  color: var(--ink);
-  background: rgba(24, 24, 27, 0.04);
-}
-
-.editor-type-btn.is-active {
-  background: #18181b;
-  color: #ffffff;
-  font-weight: 600;
-  box-shadow: 0 1px 4px rgba(24, 24, 27, 0.18);
-}
-
 .editor-tabs {
   margin: 14px 20px 12px;
   padding: 3px;

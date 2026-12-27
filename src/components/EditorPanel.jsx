@@ -1,4 +1,4 @@
-import { Download, Layers, RotateCcw, SlidersHorizontal, Sparkles, Upload } from 'lucide-react';
+import { Download, RotateCcw, SlidersHorizontal, Upload } from 'lucide-react';
 import SignatureUploader from './SignatureUploader.jsx';
 import './EditorPanel.css';
 
@@ -11,18 +11,11 @@ const readFileAsDataUrl = (file, onLoad) => {
   reader.readAsDataURL(file);
 };
 
-const ID_TYPE_OPTIONS = [
-  { id: 'lanyard-3d', label: '3D Lanyard', icon: Layers },
-  { id: 'lanyard-badge', label: 'Lanyard Badge', icon: Sparkles }
-];
-
 const EditorPanel = ({
   templateName = 'JRMSU Classic',
-  idType = 'lanyard-3d',
   side,
   data,
   assets,
-  onIdTypeChange,
   onSideChange,
   onDataChange,
   onAssetChange,
@@ -55,28 +48,6 @@ const EditorPanel = ({
           </button>
         </div>
       </header>
-
-      <div className="editor-type-block">
-        <span className="editor-block-label">ID Type</span>
-        <div className="editor-type-switch" role="group" aria-label="Select ID type">
-          {ID_TYPE_OPTIONS.map(option => {
-            const Icon = option.icon;
-            const active = idType === option.id;
-            return (
-              <button
-                key={option.id}
-                type="button"
-                aria-pressed={active}
-                className={`editor-type-btn ${active ? 'is-active' : ''}`}
-                onClick={() => onIdTypeChange?.(option.id)}
-              >
-                <Icon size={13} strokeWidth={1.9} aria-hidden="true" />
-                <span>{option.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
 
       <div className="editor-tabs" role="tablist" aria-label="ID card side">
         <button
