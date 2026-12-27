@@ -4,6 +4,7 @@ import {
   drawDefaultSignature,
   drawPhotoPlaceholder,
   drawRoundedRect,
+  drawScannableQrCode,
   drawTransformedSignature,
   fitTextSize,
   wrapLines
@@ -72,7 +73,9 @@ export const JRMSU_CLASSIC_TEMPLATE = {
     officialTwoName: 'DANA FAYE TALAMISAN SALUNDAGUIT, Ed. D',
     officialTwoTitle: 'Campus Director',
     noticeTitle: 'NON-TRANSFERABLE',
-    noticeSubtitle: 'VALID ONLY FOR THE SEMESTER AS INITIALED'
+    noticeSubtitle: 'VALID ONLY FOR THE SEMESTER AS INITIALED',
+    showQr: true,
+    qrValue: ''
   },
 
   renderFront(ctx, data = {}, assets = {}, size = { width: 1024, height: 1440 }) {
@@ -485,7 +488,7 @@ export const JRMSU_CLASSIC_TEMPLATE = {
       2
     );
 
-    // 7. Bottom-left crimson NON-TRANSFERABLE banner flush to left edge (0..720), leaving bottom-right clean for physical QR sticker
+    // 7. Bottom-left crimson NON-TRANSFERABLE banner flush to left edge (0..720)
     const barX = 0;
     const barY = 1266;
     const barW = 720;
@@ -523,6 +526,22 @@ export const JRMSU_CLASSIC_TEMPLATE = {
       ctx.font = `600 ${nsSize}px "Plus Jakarta Sans", Inter, sans-serif`;
       ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
       ctx.fillText(noticeSubtitle, barCenterX, barY + 96);
+    }
+
+    // 8. Scannable JRMSU QR code in bottom-right corner with centered university seal
+    const shouldShowQr = data.showQr !== false;
+    const qrPayload = cleanText(data.qrValue) || cleanText(data.idNumber);
+    if (shouldShowQr && qrPayload) {
+      drawScannableQrCode(
+        ctx,
+        qrPayload,
+        742,
+        1154,
+        252,
+        (sealCx, sealCy, sealR) =>
+          drawSealImageOrDefault(ctx, assets.seal, sealCx, sealCy, sealR, { watermark: false, alpha: 1 }),
+        { color: '#1a3f78' }
+      );
     }
   },
 

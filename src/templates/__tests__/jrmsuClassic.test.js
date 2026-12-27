@@ -123,7 +123,7 @@ describe('JRMSU Classic Canvas Renderer', () => {
     expect(largeTopSeal).toBeDefined();
   });
 
-  it('renders back face with emergency contact, student signature, stacked signatories, and omits ENROLLED and QR code', () => {
+  it('renders back face with emergency contact, student signature, stacked signatories, scannable QR code, and omits ENROLLED sticker', () => {
     const ctx = createMockCtx();
     JRMSU_CLASSIC_TEMPLATE.renderBack(ctx, JRMSU_CLASSIC_TEMPLATE.defaultData, {}, { width: 1024, height: 1440 });
     const drawn = ctx.texts.map(item => item.text);
@@ -141,7 +141,10 @@ describe('JRMSU Classic Canvas Renderer', () => {
 
     const joined = drawn.join(' ').toUpperCase();
     expect(joined).not.toContain('ENROLLED');
-    expect(joined).not.toContain('QR');
+
+    // Verify QR code modules were drawn in the bottom-right corner (x >= 740, y >= 1150)
+    const qrModules = ctx.rects.filter(r => r.x >= 742 && r.y >= 1154 && r.w < 20 && r.h < 20);
+    expect(qrModules.length).toBeGreaterThan(100);
 
     const deanText = ctx.texts.find(item => item.text === 'GEMARIE B. BAQUILLER, E.M.D');
     const directorText = ctx.texts.find(item => item.text === 'DANA FAYE TALAMISAN SALUNDAGUIT, Ed. D');

@@ -313,6 +313,27 @@ const SettingsModal = ({
                     onChange={e => onDataChange('noticeSubtitle', e.target.value)}
                   />
                 </label>
+
+                <label className="sig-bg-toggle">
+                  <input
+                    type="checkbox"
+                    checked={data.showQr !== false}
+                    onChange={e => onDataChange('showQr', e.target.checked)}
+                  />
+                  <span>Show scannable QR code on back</span>
+                </label>
+
+                {data.showQr !== false && (
+                  <label className="field">
+                    <span className="field-label">QR Code Value (optional)</span>
+                    <input
+                      type="text"
+                      value={data.qrValue || ''}
+                      onChange={e => onDataChange('qrValue', e.target.value)}
+                      placeholder={`Defaults to ID Number (${data.idNumber || 'TC-23-A-00921'})`}
+                    />
+                  </label>
+                )}
               </div>
             </div>
           )}

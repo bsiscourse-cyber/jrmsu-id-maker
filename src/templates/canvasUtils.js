@@ -1,3 +1,5 @@
+import QRCode from 'qrcode';
+
 export const drawRoundedRect = (ctx, x, y, w, h, r) => {
   const radius = Math.max(0, Math.min(r, w / 2, h / 2));
   ctx.beginPath();
@@ -243,4 +245,55 @@ export const drawDefaultSignature = (ctx, cx, cy, width, height, variant = 0) =>
 
   ctx.stroke();
   ctx.restore();
+};
+
+export const drawScannableQrCode = (ctx, text, x, y, size, drawCenterSeal, options = {}) => {
+  const payload = String(text ?? '').trim();
+  if (!payload) return false;
+
+  let qr;
+  try {
+    qr = QRCode.create(payload, { errorCorrectionLevel: 'H' });
+  } catch {
+    return false;
+  }
+
+  const count = qr.modules.size;
+  const quiet = 2;
+  const cell = size / (count + quiet * 2);
+  const fg = options.color || '#1a3f78';
+
+  ctx.save();
+  // Crisp pure white background + quiet zone for reliable camera scanning
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(x, y, size, size);
+
+  ctx.fillStyle = fg;
+  for (let row = 0; row < count; row++) {
+    for (let col = 0; col < count; col++) {
+      if (qr.modules.get(row, col)) {
+        const rx = x + (col + quiet) * cell;
+        const ry = y + (row + quiet) * cell;
+        ctx.fillRect(rx, ry, Math.ceil(cell), Math.ceil(cell));
+      }
+    }
+  }
+
+  // Centered university seal inside safe ECC-H recovery radius (~22% diameter)
+  if (typeof drawCenterSeal === 'function') {
+    const cx = x + size / 2;
+    const cy = y + size / 2;
+    const haloR = size * 0.122;
+    const sealR = size * 0.106;
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, haloR, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+
+    drawCenterSeal(cx, cy, sealR);
+  }
+
+  ctx.restore();
+  return true;
 };
