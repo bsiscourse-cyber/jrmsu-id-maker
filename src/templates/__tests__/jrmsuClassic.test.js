@@ -168,7 +168,7 @@ describe('JRMSU Classic Canvas Renderer', () => {
   });
 
   it('uses the official JRMSU logo by default, crisp PVC corner radius, editable back labels, and renders school lace texture', () => {
-    expect(JRMSU_CLASSIC_TEMPLATE.defaultSealUrl).toBe('/jrmsu-logo.png');
+    expect(JRMSU_CLASSIC_TEMPLATE.defaultSealUrl).toBe('./jrmsu-logo.png');
     expect(JRMSU_CLASSIC_TEMPLATE.defaultLanyard.cornerRadius).toBe(0.12);
     expect(JRMSU_CLASSIC_TEMPLATE.defaultLanyard.laceMode).toBe('school');
 

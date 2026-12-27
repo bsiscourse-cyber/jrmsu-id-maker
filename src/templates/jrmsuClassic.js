@@ -32,7 +32,7 @@ export const JRMSU_CLASSIC_TEMPLATE = {
   orientation: 'portrait',
   width: 1024,
   height: 1440,
-  defaultSealUrl: '/jrmsu-logo.png',
+  defaultSealUrl: './jrmsu-logo.png',
   defaultLanyard: {
     finish: 'glossy',
     metal: 'silver',
