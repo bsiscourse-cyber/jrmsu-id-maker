@@ -6,10 +6,16 @@ import App from '../App.jsx';
 describe('App integration', () => {
   let origGetContext;
   let origToDataURL;
+  let origFetch;
 
   beforeEach(() => {
     origGetContext = HTMLCanvasElement.prototype.getContext;
     origToDataURL = HTMLCanvasElement.prototype.toDataURL;
+    origFetch = globalThis.fetch;
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ value: 12 })
+    });
 
     const gradient = { addColorStop: () => {} };
     const noopCtx = {
@@ -59,6 +65,7 @@ describe('App integration', () => {
   afterEach(() => {
     HTMLCanvasElement.prototype.getContext = origGetContext;
     HTMLCanvasElement.prototype.toDataURL = origToDataURL;
+    globalThis.fetch = origFetch;
   });
 
   it('syncs Front/Back switch between floating stage controls and sidebar, edits fields, resets, and falls back gracefully when WebGL is unavailable', async () => {

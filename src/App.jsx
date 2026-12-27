@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import Lanyard from './components/Lanyard/Lanyard.jsx';
 import EditorPanel from './components/EditorPanel.jsx';
+import DeviceCounter from './components/DeviceCounter.jsx';
 import SettingsModal from './components/SettingsModal.jsx';
 import StageControls from './components/StageControls.jsx';
 import { DEFAULT_TEMPLATE_ID, getTemplateById } from './templates/index.js';
@@ -88,6 +89,7 @@ const App = () => {
 
       <main className="studio-stage" aria-label="3D ID card preview">
         <div className="stage-grid-bg" aria-hidden="true" />
+        <DeviceCounter />
         {webglUnavailable ? (
           <div className="stage-fallback">
             {activePreviewUrl && (
