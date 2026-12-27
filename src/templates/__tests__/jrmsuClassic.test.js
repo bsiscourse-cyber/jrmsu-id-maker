@@ -166,4 +166,38 @@ describe('JRMSU Classic Canvas Renderer', () => {
     expect(allDrawn).not.toContain('undefined');
     expect(allDrawn).not.toContain('NaN');
   });
+
+  it('uses the official JRMSU logo by default, crisp PVC corner radius, editable back labels, and renders school lace texture', () => {
+    expect(JRMSU_CLASSIC_TEMPLATE.defaultSealUrl).toBe('/jrmsu-logo.png');
+    expect(JRMSU_CLASSIC_TEMPLATE.defaultLanyard.cornerRadius).toBe(0.12);
+    expect(JRMSU_CLASSIC_TEMPLATE.defaultLanyard.laceMode).toBe('school');
+
+    const backCtx = createMockCtx();
+    JRMSU_CLASSIC_TEMPLATE.renderBack(
+      backCtx,
+      {
+        ...JRMSU_CLASSIC_TEMPLATE.defaultData,
+        emergencyHeader: 'Emergency Contact:',
+        noticeTitle: 'OFFICIAL ID',
+        noticeSubtitle: 'VALID FOR CURRENT TERM'
+      },
+      {},
+      { width: 1024, height: 1440 }
+    );
+    const backTexts = backCtx.texts.map(item => item.text);
+    expect(backTexts).toContain('Emergency Contact:');
+    expect(backTexts).toContain('OFFICIAL ID');
+    expect(backTexts).toContain('VALID FOR CURRENT TERM');
+
+    const strapCtx = createMockCtx();
+    JRMSU_CLASSIC_TEMPLATE.renderStrap(
+      strapCtx,
+      JRMSU_CLASSIC_TEMPLATE.defaultData,
+      {},
+      { width: 1152, height: 192, strapColor: '#0b3b75' }
+    );
+    const strapTexts = strapCtx.texts.map(item => item.text).join(' ');
+    expect(strapTexts).toContain('JOSE RIZAL MEMORIAL STATE UNIVERSITY');
+    expect(strapTexts).toContain('TAMPILISAN CAMPUS');
+  });
 });

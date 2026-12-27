@@ -2,24 +2,25 @@ import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import EditorPanel from '../EditorPanel.jsx';
+import SettingsModal from '../SettingsModal.jsx';
 import StageControls from '../StageControls.jsx';
 import { JRMSU_CLASSIC_TEMPLATE } from '../../templates/jrmsuClassic.js';
 
 const baseProps = () => ({
+  templateName: JRMSU_CLASSIC_TEMPLATE.name,
   side: 'front',
   data: { ...JRMSU_CLASSIC_TEMPLATE.defaultData },
   assets: {},
-  lanyardStyle: { ...JRMSU_CLASSIC_TEMPLATE.defaultLanyard },
   onSideChange: vi.fn(),
   onDataChange: vi.fn(),
   onAssetChange: vi.fn(),
-  onLanyardChange: vi.fn(),
+  onOpenSettings: vi.fn(),
   onReset: vi.fn(),
   onDownload: vi.fn()
 });
 
 describe('EditorPanel', () => {
-  it('shows Front inputs by default and switches to Back inputs when Back is selected', async () => {
+  it('shows minimal student Front inputs and switches cleanly to Back inputs with Signature Uploader', async () => {
     const user = userEvent.setup();
     const props = baseProps();
     const { rerender } = render(<EditorPanel {...props} />);
@@ -27,7 +28,7 @@ describe('EditorPanel', () => {
     expect(screen.getByLabelText(/id number/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/full name/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/course/i)).toBeInTheDocument();
-    expect(screen.queryByLabelText(/contact person/i)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/president name/i)).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('tab', { name: /back/i }));
     expect(props.onSideChange).toHaveBeenCalledWith('back');
@@ -36,31 +37,17 @@ describe('EditorPanel', () => {
     expect(screen.getByLabelText(/contact person/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/address/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/phone/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/draw student signature/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/upload student signature/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /camera/i })).toBeInTheDocument();
   });
 
-  it('keeps School & Officials and Card & Lanyard accordions collapsed by default and expands them on click', async () => {
-    const user = userEvent.setup();
-    render(<EditorPanel {...baseProps()} />);
-
-    const schoolToggle = screen.getByRole('button', { name: /school & officials/i });
-    const lanyardToggle = screen.getByRole('button', { name: /card & lanyard/i });
-    expect(schoolToggle).toHaveAttribute('aria-expanded', 'false');
-    expect(lanyardToggle).toHaveAttribute('aria-expanded', 'false');
-
-    await user.click(schoolToggle);
-    expect(schoolToggle).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByLabelText(/university name/i)).toBeInTheDocument();
-
-    await user.click(lanyardToggle);
-    expect(lanyardToggle).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByRole('button', { name: /holographic/i })).toBeInTheDocument();
-  });
-
-  it('propagates edits, reset, and front/back download actions', async () => {
+  it('triggers Settings drawer, edits, reset, and front/back download actions', async () => {
     const user = userEvent.setup();
     const props = baseProps();
     render(<EditorPanel {...props} />);
+
+    await user.click(screen.getByRole('button', { name: /settings/i }));
+    expect(props.onOpenSettings).toHaveBeenCalledTimes(1);
 
     const nameInput = screen.getByLabelText(/full name/i);
     await user.type(nameInput, 'X');
@@ -74,6 +61,48 @@ describe('EditorPanel', () => {
 
     await user.click(screen.getByRole('button', { name: /download back/i }));
     expect(props.onDownload).toHaveBeenCalledWith('back');
+  });
+});
+
+describe('SettingsModal', () => {
+  it('exposes Officials (names, titles, signatures with Remove BG), About ID labels, and Card & Lace controls', async () => {
+    const user = userEvent.setup();
+    const onDataChange = vi.fn();
+    const onLanyardChange = vi.fn();
+
+    render(
+      <SettingsModal
+        open
+        template={JRMSU_CLASSIC_TEMPLATE}
+        data={{ ...JRMSU_CLASSIC_TEMPLATE.defaultData }}
+        assets={{}}
+        lanyardStyle={{ ...JRMSU_CLASSIC_TEMPLATE.defaultLanyard }}
+        onDataChange={onDataChange}
+        onAssetChange={vi.fn()}
+        onLanyardChange={onLanyardChange}
+        onClose={vi.fn()}
+      />
+    );
+
+    // Officials tab (default)
+    expect(screen.getByLabelText(/president name/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/upload president signature/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/signatory 1 name/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/signatory 2 name/i)).toBeInTheDocument();
+
+    // About ID tab
+    await user.click(screen.getByRole('tab', { name: /about id/i }));
+    expect(screen.getByLabelText(/university name/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/emergency banner text/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/footer notice title/i)).toBeInTheDocument();
+
+    // Card & Lace tab
+    await user.click(screen.getByRole('tab', { name: /card & lace/i }));
+    expect(screen.getByLabelText(/corner roundness/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /jrmsu lace/i })).toHaveAttribute('aria-pressed', 'true');
+
+    await user.click(screen.getByRole('button', { name: /solid color/i }));
+    expect(onLanyardChange).toHaveBeenCalledWith('laceMode', 'solid');
   });
 });
 

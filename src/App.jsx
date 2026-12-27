@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import Lanyard from './components/Lanyard/Lanyard.jsx';
 import EditorPanel from './components/EditorPanel.jsx';
+import SettingsModal from './components/SettingsModal.jsx';
 import StageControls from './components/StageControls.jsx';
 import { DEFAULT_TEMPLATE_ID, getTemplateById } from './templates/index.js';
 import { useCardTextures } from './hooks/useCardTextures.js';
@@ -21,9 +22,10 @@ const App = () => {
   const [assets, setAssets] = useState({});
   const [lanyardStyle, setLanyardStyle] = useState(() => ({ ...template.defaultLanyard }));
   const [side, setSide] = useState('front');
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [webglUnavailable, setWebglUnavailable] = useState(false);
 
-  const { frontUrl, backUrl, downloadFace } = useCardTextures(template, data, assets);
+  const { frontUrl, backUrl, strapUrl, downloadFace } = useCardTextures(template, data, assets, lanyardStyle);
 
   const handleDataChange = useCallback((field, value) => {
     setData(prev => ({ ...prev, [field]: value }));
@@ -61,14 +63,14 @@ const App = () => {
   return (
     <div className="studio-shell">
       <EditorPanel
+        templateName={template.name}
         side={side}
         data={data}
         assets={assets}
-        lanyardStyle={lanyardStyle}
         onSideChange={setSide}
         onDataChange={handleDataChange}
         onAssetChange={handleAssetChange}
-        onLanyardChange={handleLanyardChange}
+        onOpenSettings={() => setSettingsOpen(true)}
         onReset={handleReset}
         onDownload={handleDownload}
       />
@@ -93,8 +95,8 @@ const App = () => {
             finish={lanyardStyle.finish}
             metal={lanyardStyle.metal}
             strapColor={lanyardStyle.strapColor}
-            strapImage={assets.strapImage || undefined}
-            cornerRadius={0.28}
+            strapImage={strapUrl || undefined}
+            cornerRadius={lanyardStyle.cornerRadius ?? 0.12}
             size={0.6}
             strapLength={0.35}
             side={side}
@@ -105,6 +107,18 @@ const App = () => {
 
         <StageControls side={side} onSideChange={setSide} />
       </main>
+
+      <SettingsModal
+        open={settingsOpen}
+        template={template}
+        data={data}
+        assets={assets}
+        lanyardStyle={lanyardStyle}
+        onDataChange={handleDataChange}
+        onAssetChange={handleAssetChange}
+        onLanyardChange={handleLanyardChange}
+        onClose={() => setSettingsOpen(false)}
+      />
     </div>
   );
 };

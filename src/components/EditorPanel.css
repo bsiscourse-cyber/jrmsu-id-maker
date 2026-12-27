@@ -22,6 +22,29 @@
   gap: 8px;
 }
 
+.editor-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.header-action-btn {
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 5px 10px;
+  border-radius: 7px;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.header-action-btn:hover {
+  border-color: #c7c7be;
+  background: var(--surface-hover);
+}
+
 .editor-title {
   font-size: 15px;
   font-weight: 600;

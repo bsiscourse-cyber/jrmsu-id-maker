@@ -1,28 +1,36 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-const imageCache = new Map();
+const imagePromiseCache = new Map();
+const imageResolvedCache = new Map();
 
 export const loadImageSafe = src => {
   if (!src) return Promise.resolve(null);
-  if (imageCache.has(src)) return imageCache.get(src);
+  if (imagePromiseCache.has(src)) return imagePromiseCache.get(src);
 
   const promise = new Promise(resolve => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.decoding = 'async';
-    img.onload = () => resolve(img);
+    img.onload = () => {
+      imageResolvedCache.set(src, img);
+      resolve(img);
+    };
     img.onerror = () => {
-      imageCache.delete(src);
+      imagePromiseCache.delete(src);
+      imageResolvedCache.delete(src);
       resolve(null);
     };
     img.src = src;
   });
 
-  if (imageCache.size > 40) {
-    const oldestKey = imageCache.keys().next().value;
-    if (oldestKey) imageCache.delete(oldestKey);
+  if (imagePromiseCache.size > 40) {
+    const oldestKey = imagePromiseCache.keys().next().value;
+    if (oldestKey) {
+      imagePromiseCache.delete(oldestKey);
+      imageResolvedCache.delete(oldestKey);
+    }
   }
-  imageCache.set(src, promise);
+  imagePromiseCache.set(src, promise);
   return promise;
 };
 
@@ -45,13 +53,17 @@ const CARD_FONT_SPECS = [
   '400 36px "UnifrakturMaguntia"'
 ];
 
-export const useCardTextures = (template, data, assetUrls = {}) => {
-  const [urls, setUrls] = useState({ frontUrl: '', backUrl: '' });
+export const useCardTextures = (template, data, assetUrls = {}, lanyardStyle = {}) => {
+  const [urls, setUrls] = useState({ frontUrl: '', backUrl: '', strapUrl: '' });
   const [fontsTick, setFontsTick] = useState(0);
   const frontCanvasRef = useRef(null);
   const backCanvasRef = useRef(null);
+  const strapCanvasRef = useRef(null);
   const latestUrlsRef = useRef(urls);
   latestUrlsRef.current = urls;
+
+  const laceMode = lanyardStyle?.laceMode || 'school';
+  const strapColor = lanyardStyle?.strapColor || template?.defaultLanyard?.strapColor || '#0b3b75';
 
   useEffect(() => {
     let active = true;
@@ -79,15 +91,17 @@ export const useCardTextures = (template, data, assetUrls = {}) => {
     let cancelled = false;
     let frameId = 0;
 
-    const loadAllAssets = async () => {
-      const entries = await Promise.all(
-        ASSET_KEYS.map(async key => [key, await loadImageSafe(assetUrls?.[key])])
-      );
-      return Object.fromEntries(entries);
-    };
+    const effectiveSealUrl = assetUrls?.seal || template.defaultSealUrl || null;
+    const srcByKey = Object.fromEntries(
+      ASSET_KEYS.map(key => [key, key === 'seal' ? effectiveSealUrl : assetUrls?.[key] || null])
+    );
 
-    loadAllAssets().then(loadedAssets => {
+    const schedulePaint = loadedAssets => {
       if (cancelled) return;
+      if (frameId && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(frameId);
+      }
+
       const paint = () => {
         if (cancelled) return;
         const width = template.width || 1024;
@@ -120,10 +134,34 @@ export const useCardTextures = (template, data, assetUrls = {}) => {
         const nextFront = frontCanvas.toDataURL('image/png');
         const nextBack = backCanvas.toDataURL('image/png');
 
+        let nextStrap = '';
+        if (laceMode === 'custom' && assetUrls?.strapImage) {
+          nextStrap = assetUrls.strapImage;
+        } else if (laceMode === 'school' && typeof template.renderStrap === 'function') {
+          if (!strapCanvasRef.current) strapCanvasRef.current = document.createElement('canvas');
+          const strapCanvas = strapCanvasRef.current;
+          const strapW = 1152;
+          const strapH = 192;
+          if (strapCanvas.width !== strapW || strapCanvas.height !== strapH) {
+            strapCanvas.width = strapW;
+            strapCanvas.height = strapH;
+          }
+          const strapCtx = strapCanvas.getContext('2d');
+          if (strapCtx) {
+            strapCtx.clearRect(0, 0, strapW, strapH);
+            template.renderStrap(strapCtx, data, loadedAssets, {
+              width: strapW,
+              height: strapH,
+              strapColor
+            });
+            nextStrap = strapCanvas.toDataURL('image/png');
+          }
+        }
+
         setUrls(prev =>
-          prev.frontUrl === nextFront && prev.backUrl === nextBack
+          prev.frontUrl === nextFront && prev.backUrl === nextBack && prev.strapUrl === nextStrap
             ? prev
-            : { frontUrl: nextFront, backUrl: nextBack }
+            : { frontUrl: nextFront, backUrl: nextBack, strapUrl: nextStrap }
         );
       };
 
@@ -132,7 +170,23 @@ export const useCardTextures = (template, data, assetUrls = {}) => {
       } else {
         paint();
       }
-    });
+    };
+
+    // Paint immediately using already-resolved cached assets so the UI never blocks
+    const immediateAssets = Object.fromEntries(
+      ASSET_KEYS.map(key => [key, srcByKey[key] ? imageResolvedCache.get(srcByKey[key]) || null : null])
+    );
+    schedulePaint(immediateAssets);
+
+    // Load any uncached images asynchronously and repaint once ready
+    const pendingKeys = ASSET_KEYS.filter(key => srcByKey[key] && !imageResolvedCache.has(srcByKey[key]));
+    if (pendingKeys.length > 0) {
+      Promise.all(pendingKeys.map(async key => [key, await loadImageSafe(srcByKey[key])])).then(resolved => {
+        if (cancelled) return;
+        const merged = { ...immediateAssets, ...Object.fromEntries(resolved) };
+        schedulePaint(merged);
+      });
+    }
 
     return () => {
       cancelled = true;
@@ -140,7 +194,7 @@ export const useCardTextures = (template, data, assetUrls = {}) => {
         cancelAnimationFrame(frameId);
       }
     };
-  }, [template, data, assetUrls, fontsTick]);
+  }, [template, data, assetUrls, laceMode, strapColor, fontsTick]);
 
   const downloadFace = useCallback((side = 'front', filename) => {
     const href = side === 'back' ? latestUrlsRef.current.backUrl : latestUrlsRef.current.frontUrl;
@@ -156,6 +210,7 @@ export const useCardTextures = (template, data, assetUrls = {}) => {
   return {
     frontUrl: urls.frontUrl,
     backUrl: urls.backUrl,
+    strapUrl: urls.strapUrl,
     downloadFace
   };
 };

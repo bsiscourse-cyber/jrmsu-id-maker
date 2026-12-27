@@ -1,21 +1,5 @@
-import { useState } from 'react';
-import SignaturePad from './SignaturePad.jsx';
+import SignatureUploader from './SignatureUploader.jsx';
 import './EditorPanel.css';
-
-const FINISH_OPTIONS = [
-  { id: 'glossy', label: 'Glossy' },
-  { id: 'matte', label: 'Matte' },
-  { id: 'holographic', label: 'Holographic' },
-  { id: 'metallic', label: 'Metallic' }
-];
-
-const METAL_OPTIONS = [
-  { id: 'silver', label: 'Silver' },
-  { id: 'gold', label: 'Gold' },
-  { id: 'graphite', label: 'Graphite' }
-];
-
-const STRAP_SWATCHES = ['#0b3b75', '#111111', '#1f4e3d', '#9e262c', '#3d4551', '#d8d4cb'];
 
 const readFileAsDataUrl = (file, onLoad) => {
   if (!file) return;
@@ -26,46 +10,18 @@ const readFileAsDataUrl = (file, onLoad) => {
   reader.readAsDataURL(file);
 };
 
-const FileRow = ({ label, value, onChange, accept = 'image/*' }) => {
-  const handleFile = event => {
-    const file = event.target.files?.[0];
-    if (file) readFileAsDataUrl(file, onChange);
-    event.target.value = '';
-  };
-
-  return (
-    <div className="file-row">
-      <span className="file-row-label">{label}</span>
-      <div className="file-row-actions">
-        <label className="text-btn">
-          {value ? 'Replace' : 'Upload'}
-          <input type="file" accept={accept} className="sr-only" onChange={handleFile} />
-        </label>
-        {value && (
-          <button type="button" className="text-btn text-btn-muted" onClick={() => onChange(null)}>
-            Remove
-          </button>
-        )}
-      </div>
-    </div>
-  );
-};
-
 const EditorPanel = ({
+  templateName = 'JRMSU Classic',
   side,
   data,
   assets,
-  lanyardStyle,
   onSideChange,
   onDataChange,
   onAssetChange,
-  onLanyardChange,
+  onOpenSettings,
   onReset,
   onDownload
 }) => {
-  const [schoolOpen, setSchoolOpen] = useState(false);
-  const [lanyardOpen, setLanyardOpen] = useState(false);
-
   const handlePhotoChange = event => {
     const file = event.target.files?.[0];
     if (file) readFileAsDataUrl(file, url => onAssetChange('photo', url));
@@ -77,11 +33,16 @@ const EditorPanel = ({
       <header className="editor-header">
         <div className="editor-brand">
           <span className="editor-title">ID Maker</span>
-          <span className="editor-subtitle">JRMSU Classic</span>
+          <span className="editor-subtitle">{templateName}</span>
         </div>
-        <button type="button" className="reset-btn" onClick={onReset}>
-          Reset
-        </button>
+        <div className="editor-header-actions">
+          <button type="button" className="header-action-btn" onClick={onOpenSettings}>
+            Settings
+          </button>
+          <button type="button" className="reset-btn" onClick={onReset}>
+            Reset
+          </button>
+        </div>
       </header>
 
       <div className="editor-tabs" role="tablist" aria-label="ID card side">
@@ -208,210 +169,14 @@ const EditorPanel = ({
 
             <div className="field">
               <span className="field-label">Student Signature</span>
-              <SignaturePad
+              <SignatureUploader
+                label="Student Signature"
                 value={assets.studentSignature || null}
                 onChange={url => onAssetChange('studentSignature', url)}
               />
             </div>
           </section>
         )}
-
-        <div className="accordion-group">
-          <div className="accordion-item">
-            <button
-              type="button"
-              className="accordion-trigger"
-              aria-expanded={schoolOpen}
-              onClick={() => setSchoolOpen(open => !open)}
-            >
-              <span>School &amp; Officials</span>
-              <span className={`chevron ${schoolOpen ? 'is-open' : ''}`} aria-hidden="true">
-                ▾
-              </span>
-            </button>
-
-            {schoolOpen && (
-              <div className="accordion-body">
-                <FileRow
-                  label="School Seal"
-                  value={assets.seal}
-                  onChange={url => onAssetChange('seal', url)}
-                />
-
-                <label className="field">
-                  <span className="field-label">University Name</span>
-                  <input
-                    type="text"
-                    value={data.university}
-                    onChange={e => onDataChange('university', e.target.value)}
-                  />
-                </label>
-
-                <label className="field">
-                  <span className="field-label">Campus</span>
-                  <input
-                    type="text"
-                    value={data.campus}
-                    onChange={e => onDataChange('campus', e.target.value)}
-                  />
-                </label>
-
-                <label className="field">
-                  <span className="field-label">Motto</span>
-                  <input
-                    type="text"
-                    value={data.motto}
-                    onChange={e => onDataChange('motto', e.target.value)}
-                  />
-                </label>
-
-                <div className="divider-line" />
-
-                <label className="field">
-                  <span className="field-label">University President</span>
-                  <input
-                    type="text"
-                    value={data.presidentName}
-                    onChange={e => onDataChange('presidentName', e.target.value)}
-                  />
-                </label>
-                <FileRow
-                  label="President Signature"
-                  value={assets.presidentSignature}
-                  onChange={url => onAssetChange('presidentSignature', url)}
-                />
-
-                <div className="divider-line" />
-
-                <label className="field">
-                  <span className="field-label">Signatory 1 (Back)</span>
-                  <input
-                    type="text"
-                    value={data.officialOneName}
-                    onChange={e => onDataChange('officialOneName', e.target.value)}
-                  />
-                </label>
-                <label className="field">
-                  <span className="field-label">Signatory 1 Title</span>
-                  <input
-                    type="text"
-                    value={data.officialOneTitle}
-                    onChange={e => onDataChange('officialOneTitle', e.target.value)}
-                  />
-                </label>
-                <FileRow
-                  label="Signatory 1 Signature"
-                  value={assets.officialOneSignature}
-                  onChange={url => onAssetChange('officialOneSignature', url)}
-                />
-
-                <div className="divider-line" />
-
-                <label className="field">
-                  <span className="field-label">Signatory 2 (Back)</span>
-                  <input
-                    type="text"
-                    value={data.officialTwoName}
-                    onChange={e => onDataChange('officialTwoName', e.target.value)}
-                  />
-                </label>
-                <label className="field">
-                  <span className="field-label">Signatory 2 Title</span>
-                  <input
-                    type="text"
-                    value={data.officialTwoTitle}
-                    onChange={e => onDataChange('officialTwoTitle', e.target.value)}
-                  />
-                </label>
-                <FileRow
-                  label="Signatory 2 Signature"
-                  value={assets.officialTwoSignature}
-                  onChange={url => onAssetChange('officialTwoSignature', url)}
-                />
-              </div>
-            )}
-          </div>
-
-          <div className="accordion-item">
-            <button
-              type="button"
-              className="accordion-trigger"
-              aria-expanded={lanyardOpen}
-              onClick={() => setLanyardOpen(open => !open)}
-            >
-              <span>Card &amp; Lanyard</span>
-              <span className={`chevron ${lanyardOpen ? 'is-open' : ''}`} aria-hidden="true">
-                ▾
-              </span>
-            </button>
-
-            {lanyardOpen && (
-              <div className="accordion-body">
-                <div className="field">
-                  <span className="field-label">Card Finish</span>
-                  <div className="pill-grid">
-                    {FINISH_OPTIONS.map(option => (
-                      <button
-                        key={option.id}
-                        type="button"
-                        className={`pill-btn ${lanyardStyle.finish === option.id ? 'is-active' : ''}`}
-                        onClick={() => onLanyardChange('finish', option.id)}
-                      >
-                        {option.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="field">
-                  <span className="field-label">Clamp Hardware</span>
-                  <div className="pill-row">
-                    {METAL_OPTIONS.map(option => (
-                      <button
-                        key={option.id}
-                        type="button"
-                        className={`pill-btn ${lanyardStyle.metal === option.id ? 'is-active' : ''}`}
-                        onClick={() => onLanyardChange('metal', option.id)}
-                      >
-                        {option.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="field">
-                  <span className="field-label">Strap Color</span>
-                  <div className="swatch-row">
-                    {STRAP_SWATCHES.map(hex => (
-                      <button
-                        key={hex}
-                        type="button"
-                        aria-label={`Strap color ${hex}`}
-                        className={`swatch ${lanyardStyle.strapColor === hex ? 'is-active' : ''}`}
-                        style={{ backgroundColor: hex }}
-                        onClick={() => onLanyardChange('strapColor', hex)}
-                      />
-                    ))}
-                    <label className="swatch-picker" title="Custom strap color">
-                      <input
-                        type="color"
-                        aria-label="Custom strap color"
-                        value={lanyardStyle.strapColor}
-                        onChange={e => onLanyardChange('strapColor', e.target.value)}
-                      />
-                    </label>
-                  </div>
-                </div>
-
-                <FileRow
-                  label="Strap Print Image"
-                  value={assets.strapImage}
-                  onChange={url => onAssetChange('strapImage', url)}
-                />
-              </div>
-            )}
-          </div>
-        </div>
       </div>
 
       <footer className="editor-footer">
