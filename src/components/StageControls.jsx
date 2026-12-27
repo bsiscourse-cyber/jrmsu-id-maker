@@ -1,6 +1,6 @@
 import './StageControls.css';
 
-const StageControls = ({ side, onSideChange }) => {
+const StageControls = ({ side, onSideChange, roleLabel }) => {
   return (
     <div className="stage-controls">
       <div className="side-switch" role="group" aria-label="Switch ID card side">
@@ -21,7 +21,7 @@ const StageControls = ({ side, onSideChange }) => {
           Back
         </button>
       </div>
-      <p className="stage-hint">Drag to swing · Click card to flip</p>
+      {roleLabel && <span className="stage-role-pill">{roleLabel}</span>}
     </div>
   );
 };

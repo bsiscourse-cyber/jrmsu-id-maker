@@ -42,10 +42,26 @@ const drawRightRoundedRect = (ctx, x, y, w, h, r) => {
 export const JRMSU_CLASSIC_TEMPLATE = {
   id: 'jrmsu-classic',
   name: 'JRMSU Classic',
+  roleLabel: 'Student',
+  categoryLabel: 'Student ID',
+  iconKey: 'student',
   orientation: 'portrait',
   width: 1024,
   height: 1440,
   defaultSealUrl: './jrmsu-logo.png',
+  fieldLabels: {
+    photo: 'Student Photo',
+    photoUploadAria: 'Upload student photo',
+    idNumber: 'ID Number',
+    fullName: 'Full Name',
+    course: 'Course / Program',
+    signature: 'Student Signature'
+  },
+  placeholders: {
+    idNumber: 'TC-23-A-00921',
+    fullName: 'ROLDAN J. TURTOR',
+    course: 'BSIS'
+  },
   defaultLanyard: {
     finish: 'glossy',
     metal: 'silver',

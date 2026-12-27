@@ -4,7 +4,8 @@ import EditorPanel from './components/EditorPanel.jsx';
 import DeviceCounter from './components/DeviceCounter.jsx';
 import SettingsModal from './components/SettingsModal.jsx';
 import StageControls from './components/StageControls.jsx';
-import { DEFAULT_TEMPLATE_ID, getTemplateById } from './templates/index.js';
+import TiltedDock from './components/ui/TiltedDock.jsx';
+import { DEFAULT_TEMPLATE_ID, getTemplateById, TEMPLATES } from './templates/index.js';
 import { useCardTextures } from './hooks/useCardTextures.js';
 import './App.css';
 
@@ -15,11 +16,16 @@ const slugify = value =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '') || 'student-id';
 
+const buildInitialDataMap = () =>
+  Object.fromEntries(TEMPLATES.map(tpl => [tpl.id, { ...tpl.defaultData }]));
+
 const App = () => {
-  const [templateId] = useState(DEFAULT_TEMPLATE_ID);
+  const [templateId, setTemplateId] = useState(DEFAULT_TEMPLATE_ID);
   const template = useMemo(() => getTemplateById(templateId), [templateId]);
 
-  const [data, setData] = useState(() => ({ ...template.defaultData }));
+  const [dataByTemplate, setDataByTemplate] = useState(buildInitialDataMap);
+  const data = dataByTemplate[template.id] || template.defaultData;
+
   const [assets, setAssets] = useState({});
   const [lanyardStyle, setLanyardStyle] = useState(() => ({ ...template.defaultLanyard }));
   const [side, setSide] = useState('front');
@@ -28,30 +34,65 @@ const App = () => {
 
   const { frontUrl, backUrl, strapUrl, downloadFace } = useCardTextures(template, data, assets, lanyardStyle);
 
-  const handleDataChange = useCallback((field, value) => {
-    setData(prev => ({ ...prev, [field]: value }));
+  const dockItems = useMemo(
+    () =>
+      TEMPLATES.map(tpl => ({
+        id: tpl.id,
+        label: tpl.roleLabel || tpl.name,
+        iconKey: tpl.iconKey || 'student'
+      })),
+    []
+  );
+
+  const handleTemplateChange = useCallback(nextId => {
+    setTemplateId(nextId);
   }, []);
+
+  const handleDataChange = useCallback(
+    (field, value) => {
+      setDataByTemplate(prev => ({
+        ...prev,
+        [template.id]: {
+          ...(prev[template.id] || template.defaultData),
+          [field]: value
+        }
+      }));
+    },
+    [template]
+  );
 
   const handleAssetChange = useCallback((key, value) => {
     setAssets(prev => ({ ...prev, [key]: value }));
   }, []);
 
-  const handleSignatureAdjust = useCallback((key, adjustment) => {
-    setData(prev => ({
-      ...prev,
-      signatureAdjustments: {
-        ...(prev.signatureAdjustments || {}),
-        [key]: adjustment
-      }
-    }));
-  }, []);
+  const handleSignatureAdjust = useCallback(
+    (key, adjustment) => {
+      setDataByTemplate(prev => {
+        const current = prev[template.id] || template.defaultData;
+        return {
+          ...prev,
+          [template.id]: {
+            ...current,
+            signatureAdjustments: {
+              ...(current.signatureAdjustments || {}),
+              [key]: adjustment
+            }
+          }
+        };
+      });
+    },
+    [template]
+  );
 
   const handleLanyardChange = useCallback((key, value) => {
     setLanyardStyle(prev => ({ ...prev, [key]: value }));
   }, []);
 
   const handleReset = useCallback(() => {
-    setData({ ...template.defaultData });
+    setDataByTemplate(prev => ({
+      ...prev,
+      [template.id]: { ...template.defaultData }
+    }));
     setAssets({});
     setLanyardStyle({ ...template.defaultLanyard });
     setSide('front');
@@ -74,10 +115,14 @@ const App = () => {
   return (
     <div className="studio-shell">
       <EditorPanel
+        template={template}
         templateName={template.name}
+        templates={TEMPLATES}
+        activeTemplateId={template.id}
         side={side}
         data={data}
         assets={assets}
+        onTemplateChange={handleTemplateChange}
         onSideChange={setSide}
         onDataChange={handleDataChange}
         onAssetChange={handleAssetChange}
@@ -89,6 +134,11 @@ const App = () => {
 
       <main className="studio-stage" aria-label="3D ID card preview">
         <div className="stage-grid-bg" aria-hidden="true" />
+        <StageControls
+          side={side}
+          onSideChange={setSide}
+          roleLabel={template.categoryLabel || template.roleLabel || template.name}
+        />
         <DeviceCounter />
         {webglUnavailable ? (
           <div className="stage-fallback">
@@ -119,7 +169,7 @@ const App = () => {
           />
         )}
 
-        <StageControls side={side} onSideChange={setSide} />
+        <TiltedDock items={dockItems} activeId={template.id} onSelect={handleTemplateChange} />
       </main>
 
       <SettingsModal

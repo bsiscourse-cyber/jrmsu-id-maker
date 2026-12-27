@@ -7,7 +7,7 @@
 /* Keep the checkered preview surface bright so dark signature ink reads crisply */
 .sig-uploader-box {
   height: 78px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  border: 1px solid var(--border-strong);
   border-radius: 10px;
   background:
     linear-gradient(45deg, #eceef3 25%, transparent 25%),
@@ -41,7 +41,7 @@
 
 .sig-uploader-empty {
   font-size: 12px;
-  color: #6b7280;
+  color: #707072;
   text-align: center;
 }
 
@@ -62,20 +62,20 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 5px 10px;
+  padding: 6px 12px;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--ink);
-  background: var(--surface-input);
+  background: #ffffff;
   border: 1px solid var(--border-strong);
-  border-radius: 7px;
+  border-radius: 999px;
   cursor: pointer;
   transition: border-color 140ms ease, background 140ms ease;
 }
 
 .sig-action-btn:hover {
-  border-color: rgba(255, 255, 255, 0.42);
-  background: var(--surface-hover);
+  border-color: var(--ink);
+  background: var(--surface-subtle);
 }
 
 .sig-remove-btn {
@@ -84,12 +84,12 @@
   padding: 2px 4px;
   font-size: 12px;
   font-weight: 500;
-  color: var(--ink-muted);
+  color: var(--ink-subtle);
   cursor: pointer;
 }
 
 .sig-remove-btn:hover {
-  color: #fca5a5;
+  color: #b91c1c;
 }
 
 .sig-uploader-toggles {
@@ -110,15 +110,15 @@
 }
 
 .sig-bg-toggle input {
-  accent-color: #60a5fa;
+  accent-color: #111111;
   margin: 0;
 }
 
 .sig-adjust-panel {
   border: 1px solid var(--border);
-  border-radius: 9px;
-  background: rgba(4, 20, 48, 0.34);
-  padding: 9px 10px;
+  border-radius: 10px;
+  background: var(--surface-subtle);
+  padding: 10px 12px;
   display: flex;
   flex-direction: column;
   gap: 7px;
@@ -133,13 +133,14 @@
 
 .sig-slider-label {
   font-size: 11.5px;
+  font-weight: 500;
   color: var(--ink-muted);
 }
 
 .sig-slider-row input[type='range'] {
   width: 100%;
   margin: 0;
-  accent-color: #93c5fd;
+  accent-color: #111111;
   cursor: pointer;
 }
 
@@ -155,13 +156,12 @@
   border: none;
   background: transparent;
   padding: 2px 0 0;
-  font-size: 11px;
-  font-weight: 500;
-  color: #93c5fd;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink);
   cursor: pointer;
 }
 
 .sig-reset-adjust:hover {
-  color: #ffffff;
   text-decoration: underline;
 }
