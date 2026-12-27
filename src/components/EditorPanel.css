@@ -2,7 +2,7 @@
   width: 356px;
   flex-shrink: 0;
   height: 100%;
-  background: var(--bg-panel);
+  background: linear-gradient(180deg, var(--bg-panel) 0%, var(--bg-panel-deep) 100%);
   border-right: 1px solid var(--border);
   display: flex;
   flex-direction: column;
@@ -29,8 +29,8 @@
 }
 
 .header-action-btn {
-  border: 1px solid var(--border);
-  background: #ffffff;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-input);
   color: var(--ink);
   font-size: 12px;
   font-weight: 500;
@@ -41,7 +41,7 @@
 }
 
 .header-action-btn:hover {
-  border-color: #c7c7be;
+  border-color: rgba(255, 255, 255, 0.4);
   background: var(--surface-hover);
 }
 
@@ -78,6 +78,7 @@
   margin: 0 22px 14px;
   padding: 3px;
   background: var(--surface-subtle);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 10px;
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -96,10 +97,15 @@
   transition: background 160ms ease, color 160ms ease, box-shadow 160ms ease;
 }
 
+.editor-tab:hover {
+  color: var(--ink);
+}
+
 .editor-tab.is-active {
   background: #ffffff;
-  color: var(--ink);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  color: var(--panel-contrast-ink);
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(0, 12, 36, 0.24);
 }
 
 .editor-scroll {
@@ -124,7 +130,7 @@
   padding: 10px;
   border: 1px solid var(--border);
   border-radius: 12px;
-  background: #fafaf8;
+  background: var(--surface-card);
 }
 
 .photo-thumb {
@@ -132,7 +138,8 @@
   height: 56px;
   border-radius: 8px;
   overflow: hidden;
-  background: #ecece7;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -148,7 +155,7 @@
 .photo-placeholder-dot {
   font-size: 11px;
   font-weight: 600;
-  color: var(--ink-subtle);
+  color: var(--ink-muted);
   letter-spacing: 0.02em;
 }
 
@@ -173,7 +180,7 @@
   font-size: 12px;
   font-weight: 500;
   color: var(--ink);
-  background: #ffffff;
+  background: var(--surface-input);
   border: 1px solid var(--border-strong);
   border-radius: 7px;
   cursor: pointer;
@@ -181,8 +188,8 @@
 }
 
 .subtle-btn:hover {
-  border-color: #c7c7be;
-  background: #fafaf8;
+  border-color: rgba(255, 255, 255, 0.42);
+  background: var(--surface-hover);
 }
 
 .field {
@@ -207,66 +214,24 @@
   font-size: 13.5px;
   font-family: inherit;
   color: var(--ink);
-  background: #ffffff;
+  background: var(--surface-input);
   resize: vertical;
-  transition: border-color 140ms ease, box-shadow 140ms ease;
+  transition: border-color 140ms ease, box-shadow 140ms ease, background 140ms ease;
+}
+
+.field input[type='text']::placeholder,
+.field input[type='tel']::placeholder,
+.field textarea::placeholder {
+  color: var(--ink-subtle);
 }
 
 .field input[type='text']:focus,
 .field input[type='tel']:focus,
 .field textarea:focus {
   outline: none;
+  background: rgba(255, 255, 255, 0.14);
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(11, 99, 197, 0.11);
-}
-
-.accordion-group {
-  border-top: 1px solid var(--border);
-  padding-top: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.accordion-item {
-  border-bottom: 1px solid var(--border);
-}
-
-.accordion-trigger {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 2px;
-  border: none;
-  background: transparent;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ink);
-  cursor: pointer;
-}
-
-.chevron {
-  font-size: 12px;
-  color: var(--ink-subtle);
-  transition: transform 160ms ease;
-}
-
-.chevron.is-open {
-  transform: rotate(180deg);
-}
-
-.accordion-body {
-  padding: 2px 0 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.divider-line {
-  height: 1px;
-  background: var(--border);
-  margin: 2px 0;
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.22);
 }
 
 .file-row {
@@ -294,11 +259,12 @@
   padding: 0;
   font-size: 12px;
   font-weight: 500;
-  color: var(--accent);
+  color: #93c5fd;
   cursor: pointer;
 }
 
 .text-btn:hover {
+  color: #ffffff;
   text-decoration: underline;
 }
 
@@ -320,7 +286,7 @@
 
 .pill-btn {
   border: 1px solid var(--border);
-  background: #ffffff;
+  background: var(--surface-input);
   color: var(--ink-muted);
   border-radius: 8px;
   padding: 7px 8px;
@@ -331,14 +297,15 @@
 }
 
 .pill-btn:hover {
-  border-color: #c8c8bf;
+  border-color: rgba(255, 255, 255, 0.36);
   color: var(--ink);
 }
 
 .pill-btn.is-active {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: #ffffff;
+  border-color: #ffffff;
+  background: #ffffff;
+  color: var(--panel-contrast-ink);
+  font-weight: 600;
 }
 
 .swatch-row {
@@ -351,7 +318,7 @@
   width: 24px;
   height: 24px;
   border-radius: 999px;
-  border: 1px solid rgba(0, 0, 0, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.34);
   cursor: pointer;
   padding: 0;
   transition: transform 140ms ease, box-shadow 140ms ease;
@@ -362,14 +329,14 @@
 }
 
 .swatch.is-active {
-  box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.5px var(--ink);
+  box-shadow: 0 0 0 2px var(--bg-panel), 0 0 0 3.8px #ffffff;
 }
 
 .swatch-picker {
   width: 24px;
   height: 24px;
   border-radius: 999px;
-  border: 1px dashed #b9b9b0;
+  border: 1px dashed rgba(255, 255, 255, 0.48);
   overflow: hidden;
   display: inline-flex;
   align-items: center;
@@ -392,12 +359,12 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
-  background: var(--bg-panel);
+  background: rgba(5, 24, 56, 0.45);
 }
 
 .export-btn {
   border: 1px solid var(--border-strong);
-  background: #ffffff;
+  background: var(--surface-input);
   color: var(--ink);
   border-radius: 9px;
   padding: 9px 10px;
@@ -408,19 +375,20 @@
 }
 
 .export-btn:hover {
-  background: #fafaf8;
-  border-color: #c4c4bc;
+  background: var(--surface-hover);
+  border-color: rgba(255, 255, 255, 0.42);
 }
 
 .export-btn-primary {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: #ffffff;
+  background: #ffffff;
+  border-color: #ffffff;
+  color: var(--panel-contrast-ink);
+  font-weight: 600;
 }
 
 .export-btn-primary:hover {
-  background: #2b2b29;
-  border-color: #2b2b29;
+  background: #eef4ff;
+  border-color: #eef4ff;
 }
 
 @media (max-width: 860px) {
