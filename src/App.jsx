@@ -87,6 +87,7 @@ const App = () => {
       />
 
       <main className="studio-stage" aria-label="3D ID card preview">
+        <div className="stage-grid-bg" aria-hidden="true" />
         {webglUnavailable ? (
           <div className="stage-fallback">
             {activePreviewUrl && (
