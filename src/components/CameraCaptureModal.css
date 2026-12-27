@@ -1,8 +1,8 @@
 .cam-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.72);
-  backdrop-filter: blur(8px);
+  background: rgba(24, 24, 27, 0.48);
+  backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -13,10 +13,10 @@
 .cam-modal {
   width: 100%;
   max-width: 520px;
-  background: linear-gradient(180deg, #111115 0%, #09090b 100%);
+  background: #ffffff;
   border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+  border: 1px solid var(--border);
+  box-shadow: 0 24px 60px rgba(24, 24, 27, 0.22);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -27,19 +27,19 @@
   align-items: center;
   justify-content: space-between;
   padding: 15px 18px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid var(--border);
 }
 
 .cam-title {
   font-size: 14px;
   font-weight: 600;
-  color: #f4f4f5;
+  color: var(--ink);
 }
 
 .cam-close {
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.04);
-  color: #a1a1aa;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--ink-muted);
   font-size: 13px;
   cursor: pointer;
   width: 28px;
@@ -51,14 +51,14 @@
 }
 
 .cam-close:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #ffffff;
+  background: var(--surface-hover);
+  color: var(--ink);
 }
 
 .cam-viewport {
   position: relative;
   aspect-ratio: 16 / 10;
-  background: #050507;
+  background: #14161a;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -75,9 +75,9 @@
   position: absolute;
   width: 80%;
   height: 44%;
-  border: 2px dashed rgba(255, 255, 255, 0.82);
+  border: 2px dashed rgba(255, 255, 255, 0.85);
   border-radius: 12px;
-  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -98,7 +98,7 @@
   font-size: 13px;
   line-height: 1.5;
   text-align: center;
-  color: #d4d4d8;
+  color: #e4e4e7;
 }
 
 .cam-footer {
@@ -106,13 +106,14 @@
   justify-content: flex-end;
   gap: 8px;
   padding: 14px 18px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid var(--border);
+  background: #ffffff;
 }
 
 .cam-btn {
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  background: rgba(255, 255, 255, 0.05);
-  color: #f4f4f5;
+  border: 1px solid var(--border-strong);
+  background: #ffffff;
+  color: var(--ink);
   border-radius: 8px;
   padding: 8px 14px;
   font-size: 13px;
@@ -121,19 +122,20 @@
 }
 
 .cam-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--surface-subtle);
+  border-color: #a1a1aa;
 }
 
 .cam-btn-primary {
-  background: #fafafa;
-  border-color: #fafafa;
-  color: #09090b;
+  background: #18181b;
+  border-color: #18181b;
+  color: #ffffff;
   font-weight: 600;
 }
 
 .cam-btn-primary:hover {
-  background: #e4e4e7;
-  border-color: #e4e4e7;
+  background: #27272a;
+  border-color: #27272a;
 }
 
 .cam-btn-primary:disabled {

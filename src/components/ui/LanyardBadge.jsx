@@ -692,7 +692,7 @@ export default function LanyardBadge({
     overflow: 'hidden',
     backfaceVisibility: 'hidden',
     WebkitBackfaceVisibility: 'hidden',
-    boxShadow: '0 22px 48px -12px rgba(0, 0, 0, 0.65), 0 4px 12px rgba(0, 0, 0, 0.35)'
+    boxShadow: '0 22px 46px -14px rgba(24, 24, 27, 0.28), 0 4px 12px rgba(24, 24, 27, 0.12)'
   };
 
   const shade = (

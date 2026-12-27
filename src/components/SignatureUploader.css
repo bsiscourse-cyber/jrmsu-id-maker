@@ -41,7 +41,7 @@
 
 .sig-uploader-empty {
   font-size: 12px;
-  color: #6b7280;
+  color: #71717a;
   text-align: center;
 }
 
@@ -66,7 +66,7 @@
   font-size: 12px;
   font-weight: 500;
   color: var(--ink);
-  background: var(--surface-input);
+  background: #ffffff;
   border: 1px solid var(--border-strong);
   border-radius: 7px;
   cursor: pointer;
@@ -74,8 +74,8 @@
 }
 
 .sig-action-btn:hover {
-  border-color: rgba(255, 255, 255, 0.28);
-  background: var(--surface-hover);
+  border-color: #a1a1aa;
+  background: var(--surface-subtle);
 }
 
 .sig-remove-btn {
@@ -89,7 +89,7 @@
 }
 
 .sig-remove-btn:hover {
-  color: #f87171;
+  color: #dc2626;
 }
 
 .sig-uploader-toggles {
@@ -110,14 +110,14 @@
 }
 
 .sig-bg-toggle input {
-  accent-color: #fafafa;
+  accent-color: #18181b;
   margin: 0;
 }
 
 .sig-adjust-panel {
   border: 1px solid var(--border);
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.025);
+  background: var(--surface-subtle);
   padding: 9px 10px;
   display: flex;
   flex-direction: column;
@@ -139,7 +139,7 @@
 .sig-slider-row input[type='range'] {
   width: 100%;
   margin: 0;
-  accent-color: #fafafa;
+  accent-color: #18181b;
   cursor: pointer;
 }
 
@@ -157,11 +157,10 @@
   padding: 2px 0 0;
   font-size: 11px;
   font-weight: 500;
-  color: #d4d4d8;
+  color: var(--ink);
   cursor: pointer;
 }
 
 .sig-reset-adjust:hover {
-  color: #ffffff;
   text-decoration: underline;
 }

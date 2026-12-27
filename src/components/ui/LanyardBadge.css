@@ -25,7 +25,7 @@
 }
 
 .lanyard-badge-card:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.72);
+  outline: 2px solid #18181b;
   outline-offset: 6px;
   border-radius: 14px;
 }
@@ -59,22 +59,22 @@
   align-items: center;
   gap: 7px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(18, 18, 22, 0.82);
+  border: 1px solid rgba(24, 24, 27, 0.12);
+  background: rgba(255, 255, 255, 0.9);
   padding: 7px 14px;
   font-size: 12.5px;
   font-weight: 500;
-  color: #f4f4f5;
+  color: #18181b;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 6px 20px rgba(24, 24, 27, 0.08);
   cursor: pointer;
   transition: background-color 140ms ease, border-color 140ms ease;
 }
 
 .lanyard-badge-flip-btn:hover {
-  background: rgba(30, 30, 36, 0.92);
-  border-color: rgba(255, 255, 255, 0.22);
+  background: #ffffff;
+  border-color: #18181b;
 }
 
 .lanyard-badge-flip-icon {

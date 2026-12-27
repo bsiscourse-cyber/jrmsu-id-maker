@@ -1,8 +1,8 @@
 .settings-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.62);
-  backdrop-filter: blur(6px);
+  background: rgba(24, 24, 27, 0.34);
+  backdrop-filter: blur(4px);
   display: flex;
   justify-content: flex-start;
   z-index: 40;
@@ -12,9 +12,9 @@
   width: 440px;
   max-width: 100%;
   height: 100%;
-  background: linear-gradient(180deg, #0e0e11 0%, #09090b 100%);
+  background: #ffffff;
   border-right: 1px solid var(--border);
-  box-shadow: 16px 0 48px rgba(0, 0, 0, 0.65);
+  box-shadow: 16px 0 48px rgba(24, 24, 27, 0.14);
   display: flex;
   flex-direction: column;
 }
@@ -45,7 +45,7 @@
 
 .settings-close {
   border: 1px solid var(--border);
-  background: var(--surface-input);
+  background: var(--surface-subtle);
   color: var(--ink-muted);
   font-size: 13px;
   width: 28px;
@@ -65,7 +65,7 @@
 .settings-nav {
   margin: 14px 22px 12px;
   padding: 3px;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--surface-subtle);
   border: 1px solid var(--border);
   border-radius: 9px;
   display: grid;
@@ -90,10 +90,10 @@
 }
 
 .settings-nav-btn.is-active {
-  background: #fafafa;
-  color: #09090b;
+  background: #18181b;
+  color: #ffffff;
   font-weight: 600;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 1px 4px rgba(24, 24, 27, 0.18);
 }
 
 .settings-body {
@@ -173,6 +173,6 @@
 
 .settings-range {
   width: 100%;
-  accent-color: #fafafa;
+  accent-color: #18181b;
   cursor: pointer;
 }

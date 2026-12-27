@@ -1,18 +1,18 @@
 :root {
-  --bg-stage: #09090b;
-  --bg-panel: #0d0d10;
-  --bg-panel-deep: #09090b;
-  --surface-subtle: rgba(255, 255, 255, 0.035);
-  --surface-card: rgba(255, 255, 255, 0.03);
-  --surface-input: rgba(255, 255, 255, 0.045);
-  --surface-hover: rgba(255, 255, 255, 0.085);
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.15);
-  --ink: #f4f4f5;
-  --ink-muted: #a1a1aa;
+  --bg-stage: #fafafa;
+  --bg-panel: #ffffff;
+  --bg-panel-deep: #ffffff;
+  --surface-subtle: #f4f4f5;
+  --surface-card: #fafafa;
+  --surface-input: #ffffff;
+  --surface-hover: #ececef;
+  --border: #e4e4e7;
+  --border-strong: #d4d4d8;
+  --ink: #18181b;
+  --ink-muted: #52525b;
   --ink-subtle: #71717a;
-  --accent: #e4e4e7;
-  --panel-contrast-ink: #09090b;
+  --accent: #18181b;
+  --panel-contrast-ink: #ffffff;
 }
 
 *,
