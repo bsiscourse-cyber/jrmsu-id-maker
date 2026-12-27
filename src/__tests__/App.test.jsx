@@ -1,0 +1,93 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import App from '../App.jsx';
+
+describe('App integration', () => {
+  let origGetContext;
+  let origToDataURL;
+
+  beforeEach(() => {
+    origGetContext = HTMLCanvasElement.prototype.getContext;
+    origToDataURL = HTMLCanvasElement.prototype.toDataURL;
+
+    const gradient = { addColorStop: () => {} };
+    const noopCtx = {
+      font: '24px sans-serif',
+      fillStyle: '#000',
+      strokeStyle: '#000',
+      lineWidth: 1,
+      lineCap: 'butt',
+      lineJoin: 'miter',
+      textAlign: 'left',
+      textBaseline: 'alphabetic',
+      globalAlpha: 1,
+      shadowColor: 'transparent',
+      shadowBlur: 0,
+      shadowOffsetY: 0,
+      save: () => {},
+      restore: () => {},
+      beginPath: () => {},
+      closePath: () => {},
+      moveTo: () => {},
+      lineTo: () => {},
+      quadraticCurveTo: () => {},
+      bezierCurveTo: () => {},
+      arc: () => {},
+      ellipse: () => {},
+      rect: () => {},
+      clip: () => {},
+      fill: () => {},
+      stroke: () => {},
+      translate: () => {},
+      rotate: () => {},
+      scale: () => {},
+      createLinearGradient: () => gradient,
+      createRadialGradient: () => gradient,
+      clearRect: () => {},
+      fillRect: () => {},
+      strokeRect: () => {},
+      drawImage: () => {},
+      measureText: text => ({ width: String(text).length * 14 }),
+      fillText: () => {}
+    };
+
+    HTMLCanvasElement.prototype.getContext = vi.fn(type => (type === '2d' ? noopCtx : null));
+    HTMLCanvasElement.prototype.toDataURL = vi.fn(() => 'data:image/png;base64,CARD_PREVIEW');
+  });
+
+  afterEach(() => {
+    HTMLCanvasElement.prototype.getContext = origGetContext;
+    HTMLCanvasElement.prototype.toDataURL = origToDataURL;
+  });
+
+  it('syncs Front/Back switch between floating stage controls and sidebar, edits fields, resets, and falls back gracefully when WebGL is unavailable', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    // WebGL is unavailable in jsdom -> clean 2D fallback image renders
+    await waitFor(() => {
+      expect(screen.getByAltText(/student id front preview/i)).toBeInTheDocument();
+    });
+
+    // Clicking Back on floating stage controls switches sidebar to Back inputs
+    const stageBackBtn = screen.getByRole('button', { name: /^back$/i });
+    await user.click(stageBackBtn);
+
+    expect(screen.getByLabelText(/contact person/i)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByAltText(/student id back preview/i)).toBeInTheDocument();
+    });
+
+    // Switching back to Front from sidebar tabs restores Front inputs
+    await user.click(screen.getByRole('tab', { name: /^front$/i }));
+    const nameInput = screen.getByLabelText(/full name/i);
+    await user.clear(nameInput);
+    await user.type(nameInput, 'ROLDAN J. TURTOR');
+    expect(nameInput).toHaveValue('ROLDAN J. TURTOR');
+
+    // Reset restores default data
+    await user.click(screen.getByRole('button', { name: /reset/i }));
+    expect(screen.getByLabelText(/full name/i)).toHaveValue('JUAN DELA CRUZ');
+  });
+});
