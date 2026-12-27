@@ -24,3 +24,22 @@ export const shouldFlipToSide = (currentTurn, desiredSide) => {
     direction: currentTurn > 0 ? -1 : 1
   };
 };
+
+export const createBoundedImageCache = (maxEntries = 6) => {
+  const store = new Map();
+  return {
+    get: key => store.get(key),
+    set: (key, value) => {
+      if (store.has(key)) store.delete(key);
+      store.set(key, value);
+      while (store.size > maxEntries) {
+        const oldest = store.keys().next().value;
+        if (oldest === undefined) break;
+        store.delete(oldest);
+      }
+    },
+    delete: key => store.delete(key),
+    clear: () => store.clear(),
+    size: () => store.size
+  };
+};

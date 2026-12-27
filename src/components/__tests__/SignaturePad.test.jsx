@@ -19,4 +19,21 @@ describe('SignaturePad', () => {
     await user.click(screen.getByRole('button', { name: /clear/i }));
     expect(onChange).toHaveBeenCalledWith(null);
   });
+
+  it('preserves signature preview across remounts and clears visually when value resets to null', () => {
+    const dataUrl = 'data:image/png;base64,DRAWN_SIG';
+    const { rerender, unmount } = render(<SignaturePad value={dataUrl} onChange={vi.fn()} />);
+
+    expect(screen.getByAltText(/student signature/i)).toHaveAttribute('src', dataUrl);
+
+    // Simulate switching Back -> Front -> Back (unmount + remount with same value)
+    unmount();
+    const remounted = render(<SignaturePad value={dataUrl} onChange={vi.fn()} />);
+    expect(screen.getByAltText(/student signature/i)).toHaveAttribute('src', dataUrl);
+
+    // Simulate external Reset setting value to null
+    remounted.rerender(<SignaturePad value={null} onChange={vi.fn()} />);
+    expect(screen.queryByAltText(/student signature/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/sign here/i)).toBeInTheDocument();
+  });
 });

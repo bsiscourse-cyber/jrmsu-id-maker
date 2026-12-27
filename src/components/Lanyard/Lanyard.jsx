@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 
-import { sideFromTurn, shouldFlipToSide } from './sideSync';
+import { createBoundedImageCache, sideFromTurn, shouldFlipToSide } from './sideSync';
 import './Lanyard.css';
 
 const CARD_SIZES = {
@@ -208,7 +208,10 @@ const loadImage = (cache, url) => {
     image.crossOrigin = 'anonymous';
     image.decoding = 'async';
     image.onload = () => resolve(image);
-    image.onerror = () => resolve(null);
+    image.onerror = () => {
+      cache.delete(url);
+      resolve(null);
+    };
     image.src = url;
   });
   cache.set(url, promise);
@@ -794,7 +797,7 @@ const Lanyard = ({
     fillLight.position.set(3, -1, 4);
     scene.add(keyLight, fillLight);
 
-    const imageCache = new Map();
+    const imageCache = createBoundedImageCache(6);
     const images = { front: null, back: null, strap: null };
     const frontCanvas = document.createElement('canvas');
     const backCanvas = document.createElement('canvas');
@@ -1301,6 +1304,7 @@ const Lanyard = ({
       [bodyMesh, frontMesh, backMesh, ring, clampMesh, eyelet, band].forEach(mesh => mesh.geometry?.dispose());
       [frontMaterial, backMaterial, edgeMaterial, metalMaterial, bandMaterial].forEach(material => material.dispose());
       [frontTexture, backTexture, strapTexture, grain, weave].forEach(texture => texture.dispose());
+      imageCache.clear();
       environment.dispose();
       renderer.dispose();
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas);

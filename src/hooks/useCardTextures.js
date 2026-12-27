@@ -35,6 +35,16 @@ const ASSET_KEYS = [
   'officialTwoSignature'
 ];
 
+const CARD_FONT_SPECS = [
+  '400 32px "Libre Baskerville"',
+  '700 36px "Libre Baskerville"',
+  'italic 400 28px "Libre Baskerville"',
+  '600 30px "Plus Jakarta Sans"',
+  '700 38px "Plus Jakarta Sans"',
+  '800 48px "Plus Jakarta Sans"',
+  '400 36px "UnifrakturMaguntia"'
+];
+
 export const useCardTextures = (template, data, assetUrls = {}) => {
   const [urls, setUrls] = useState({ frontUrl: '', backUrl: '' });
   const [fontsTick, setFontsTick] = useState(0);
@@ -45,13 +55,22 @@ export const useCardTextures = (template, data, assetUrls = {}) => {
 
   useEffect(() => {
     let active = true;
-    if (typeof document !== 'undefined' && document.fonts?.ready) {
-      document.fonts.ready.then(() => {
-        if (active) setFontsTick(t => t + 1);
-      });
+    const fontSet = typeof document !== 'undefined' ? document.fonts : null;
+    if (!fontSet) return undefined;
+
+    const bump = () => {
+      if (active) setFontsTick(t => t + 1);
+    };
+
+    if (typeof fontSet.load === 'function') {
+      Promise.allSettled(CARD_FONT_SPECS.map(spec => fontSet.load(spec))).then(bump);
     }
+    fontSet.ready?.then(bump);
+    fontSet.addEventListener?.('loadingdone', bump);
+
     return () => {
       active = false;
+      fontSet.removeEventListener?.('loadingdone', bump);
     };
   }, []);
 

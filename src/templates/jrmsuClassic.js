@@ -86,17 +86,17 @@ export const JRMSU_CLASSIC_TEMPLATE = {
     ctx.fillStyle = bannerGold;
     ctx.fillRect(0, 260, width, 224);
 
-    // Circular university seal positioned cleanly below lanyard punch slot (y = 178, r = 68 -> top = 110)
+    // Circular university seal positioned cleanly below beveled lanyard slot (slot bottom = 110.1px; rim top = 120px)
     ctx.save();
     ctx.shadowColor = 'rgba(0, 22, 64, 0.28)';
     ctx.shadowBlur = 14;
     ctx.shadowOffsetY = 4;
     ctx.beginPath();
-    ctx.arc(cx, 178, 72, 0, Math.PI * 2);
+    ctx.arc(cx, 186, 66, 0, Math.PI * 2);
     ctx.fillStyle = '#ffffff';
     ctx.fill();
     ctx.restore();
-    drawSealImageOrDefault(ctx, assets.seal, cx, 178, 68, { watermark: false, alpha: 1 });
+    drawSealImageOrDefault(ctx, assets.seal, cx, 186, 62, { watermark: false, alpha: 1 });
 
     // Gold banner typography
     ctx.textAlign = 'center';

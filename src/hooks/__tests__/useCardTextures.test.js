@@ -97,4 +97,39 @@ describe('useCardTextures', () => {
     expect(clickSpy).toHaveBeenCalledTimes(1);
     clickSpy.mockRestore();
   });
+
+  it('explicitly requests card webfonts via document.fonts.load so canvas repaints with loaded fonts', async () => {
+    const loadSpy = vi.fn(() => Promise.resolve([]));
+    const origFonts = document.fonts;
+    Object.defineProperty(document, 'fonts', {
+      configurable: true,
+      value: {
+        ready: Promise.resolve(),
+        load: loadSpy,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn()
+      }
+    });
+
+    const template = {
+      id: 'test-tpl',
+      width: 1024,
+      height: 1440,
+      renderFront: vi.fn(),
+      renderBack: vi.fn()
+    };
+
+    renderHook(() => useCardTextures(template, { fullName: 'Juan' }, {}));
+
+    await waitFor(() => {
+      expect(loadSpy).toHaveBeenCalled();
+    });
+
+    const loadedSpecs = loadSpy.mock.calls.map(call => call[0]).join(' ');
+    expect(loadedSpecs).toContain('Libre Baskerville');
+    expect(loadedSpecs).toContain('Plus Jakarta Sans');
+    expect(loadedSpecs).toContain('UnifrakturMaguntia');
+
+    Object.defineProperty(document, 'fonts', { configurable: true, value: origFonts });
+  });
 });

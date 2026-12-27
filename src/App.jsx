@@ -95,8 +95,8 @@ const App = () => {
             strapColor={lanyardStyle.strapColor}
             strapImage={assets.strapImage || undefined}
             cornerRadius={0.28}
-            size={0.62}
-            strapLength={0.44}
+            size={0.6}
+            strapLength={0.35}
             side={side}
             onSideChange={setSide}
             onWebGLError={handleWebGLError}

@@ -7,6 +7,7 @@ const createMockCtx = () => {
   const texts = [];
   const rects = [];
   const images = [];
+  const arcs = [];
   let currentFont = '40px sans-serif';
 
   const getFontSize = () => {
@@ -20,6 +21,7 @@ const createMockCtx = () => {
     texts,
     rects,
     images,
+    arcs,
     get font() {
       return currentFont;
     },
@@ -45,7 +47,7 @@ const createMockCtx = () => {
     lineTo: () => {},
     quadraticCurveTo: () => {},
     bezierCurveTo: () => {},
-    arc: () => {},
+    arc: (x, y, r) => arcs.push({ x, y, r }),
     ellipse: () => {},
     rect: () => {},
     clip: () => {},
@@ -118,6 +120,13 @@ describe('JRMSU Classic Canvas Renderer', () => {
 
     const textInSlotBand = ctx.texts.filter(item => item.y >= 55 && item.y <= 108);
     expect(textInSlotBand).toHaveLength(0);
+
+    // Front seal white rim must clear the beveled lanyard slot bottom (110.1px) with comfortable margin
+    const headerSealArcs = ctx.arcs.filter(arc => arc.y > 0 && arc.y < 260 && arc.r >= 50);
+    expect(headerSealArcs.length).toBeGreaterThan(0);
+    headerSealArcs.forEach(arc => {
+      expect(arc.y - arc.r).toBeGreaterThanOrEqual(115);
+    });
   });
 
   it('renders back face with emergency contact, student signature, stacked signatories, and omits ENROLLED and QR code', () => {

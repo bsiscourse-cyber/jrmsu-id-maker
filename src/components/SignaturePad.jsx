@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import './SignaturePad.css';
 
 const PAD_WIDTH = 520;
@@ -7,7 +7,14 @@ const PAD_HEIGHT = 150;
 const SignaturePad = ({ value, onChange }) => {
   const canvasRef = useRef(null);
   const drawingRef = useRef(false);
-  const [mode, setMode] = useState('draw');
+  const [isDrawing, setIsDrawing] = useState(false);
+
+  useEffect(() => {
+    if (!value && canvasRef.current) {
+      const ctx = canvasRef.current.getContext('2d');
+      if (ctx) ctx.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
+    }
+  }, [value]);
 
   const getPoint = event => {
     const canvas = canvasRef.current;
@@ -21,12 +28,13 @@ const SignaturePad = ({ value, onChange }) => {
   };
 
   const handlePointerDown = event => {
+    if (event.button > 0) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    setMode('draw');
     drawingRef.current = true;
+    setIsDrawing(true);
     canvas.setPointerCapture?.(event.pointerId);
     const pt = getPoint(event);
     ctx.strokeStyle = '#181818';
@@ -50,6 +58,7 @@ const SignaturePad = ({ value, onChange }) => {
   const handlePointerUp = event => {
     if (!drawingRef.current) return;
     drawingRef.current = false;
+    setIsDrawing(false);
     const canvas = canvasRef.current;
     canvas?.releasePointerCapture?.(event.pointerId);
     if (canvas) {
@@ -63,7 +72,7 @@ const SignaturePad = ({ value, onChange }) => {
     if (ctx && canvas) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
     }
-    setMode('draw');
+    setIsDrawing(false);
     onChange?.(null);
   };
 
@@ -73,7 +82,6 @@ const SignaturePad = ({ value, onChange }) => {
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
-        setMode('image');
         onChange?.(reader.result);
       }
     };
@@ -84,8 +92,8 @@ const SignaturePad = ({ value, onChange }) => {
   return (
     <div className="sig-pad">
       <div className="sig-pad-surface">
-        {mode === 'image' && value ? (
-          <img src={value} alt="Uploaded student signature" className="sig-pad-preview" />
+        {value && !isDrawing ? (
+          <img src={value} alt="Student signature preview" className="sig-pad-preview" />
         ) : (
           <canvas
             ref={canvasRef}
@@ -100,7 +108,7 @@ const SignaturePad = ({ value, onChange }) => {
           />
         )}
         <div className="sig-pad-baseline" aria-hidden="true" />
-        {!value && <span className="sig-pad-hint">Sign here</span>}
+        {!value && !isDrawing && <span className="sig-pad-hint">Sign here</span>}
       </div>
 
       <div className="sig-pad-actions">
