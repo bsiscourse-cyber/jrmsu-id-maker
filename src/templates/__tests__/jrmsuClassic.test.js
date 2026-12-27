@@ -78,19 +78,6 @@ describe('Template Registry', () => {
     expect(tpl.orientation).toBe('portrait');
     expect(getTemplateById('non-existent-id')).toBe(JRMSU_CLASSIC_TEMPLATE);
   });
-
-  it('registers JRMSU Student, Faculty, Staff, and Visitor role IDs sharing the same JRMSU card and lace renderers', () => {
-    const roles = TEMPLATES.map(t => t.roleLabel);
-    expect(roles).toEqual(['Student', 'Faculty', 'Staff', 'Visitor']);
-
-    TEMPLATES.forEach(tpl => {
-      expect(tpl.renderFront).toBe(JRMSU_CLASSIC_TEMPLATE.renderFront);
-      expect(tpl.renderBack).toBe(JRMSU_CLASSIC_TEMPLATE.renderBack);
-      expect(tpl.renderStrap).toBe(JRMSU_CLASSIC_TEMPLATE.renderStrap);
-      expect(tpl.defaultSealUrl).toBe(JRMSU_CLASSIC_TEMPLATE.defaultSealUrl);
-      expect(tpl.defaultLanyard).toEqual(JRMSU_CLASSIC_TEMPLATE.defaultLanyard);
-    });
-  });
 });
 
 describe('Canvas Typography Utilities', () => {

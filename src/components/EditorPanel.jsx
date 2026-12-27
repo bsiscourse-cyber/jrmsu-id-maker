@@ -1,4 +1,4 @@
-import { Download, RotateCcw, SlidersHorizontal, Upload } from 'lucide-react';
+import { Download, Layers, RotateCcw, SlidersHorizontal, Sparkles, Upload } from 'lucide-react';
 import SignatureUploader from './SignatureUploader.jsx';
 import './EditorPanel.css';
 
@@ -11,30 +11,18 @@ const readFileAsDataUrl = (file, onLoad) => {
   reader.readAsDataURL(file);
 };
 
-const DEFAULT_FIELD_LABELS = {
-  photo: 'Student Photo',
-  photoUploadAria: 'Upload student photo',
-  idNumber: 'ID Number',
-  fullName: 'Full Name',
-  course: 'Course / Program',
-  signature: 'Student Signature'
-};
-
-const DEFAULT_PLACEHOLDERS = {
-  idNumber: 'TC-23-A-00921',
-  fullName: 'ROLDAN J. TURTOR',
-  course: 'BSIS'
-};
+const ID_TYPE_OPTIONS = [
+  { id: 'lanyard-3d', label: '3D Lanyard', icon: Layers },
+  { id: 'lanyard-badge', label: 'Lanyard Badge', icon: Sparkles }
+];
 
 const EditorPanel = ({
-  template,
   templateName = 'JRMSU Classic',
-  templates = [],
-  activeTemplateId,
+  idType = 'lanyard-3d',
   side,
   data,
   assets,
-  onTemplateChange,
+  onIdTypeChange,
   onSideChange,
   onDataChange,
   onAssetChange,
@@ -43,10 +31,6 @@ const EditorPanel = ({
   onReset,
   onDownload
 }) => {
-  const labels = { ...DEFAULT_FIELD_LABELS, ...(template?.fieldLabels || {}) };
-  const placeholders = { ...DEFAULT_PLACEHOLDERS, ...(template?.placeholders || {}) };
-  const displayCategory = template?.categoryLabel || templateName;
-
   const handlePhotoChange = event => {
     const file = event.target.files?.[0];
     if (file) readFileAsDataUrl(file, url => onAssetChange('photo', url));
@@ -57,48 +41,42 @@ const EditorPanel = ({
     <aside className="editor-panel" aria-label="ID card editor">
       <header className="editor-header">
         <div className="editor-brand">
-          <span className="editor-kicker">JRMSU Studio</span>
-          <div className="editor-title-row">
-            <h1 className="editor-title">ID Maker</h1>
-            <span className="editor-subtitle">{displayCategory}</span>
-          </div>
+          <span className="editor-title">ID Maker</span>
+          <span className="editor-subtitle">{templateName}</span>
         </div>
         <div className="editor-header-actions">
           <button type="button" className="header-action-btn" onClick={onOpenSettings}>
-            <SlidersHorizontal size={13} strokeWidth={2} aria-hidden="true" />
+            <SlidersHorizontal size={12} strokeWidth={2} aria-hidden="true" />
             <span>Settings</span>
           </button>
-          <button type="button" className="reset-btn" onClick={onReset} title="Reset current ID">
-            <RotateCcw size={13} strokeWidth={2} aria-hidden="true" />
+          <button type="button" className="reset-btn" onClick={onReset}>
+            <RotateCcw size={12} strokeWidth={2} aria-hidden="true" />
             <span>Reset</span>
           </button>
         </div>
       </header>
 
-      {templates.length > 1 && (
-        <div className="editor-role-bar">
-          <div className="editor-role-header">
-            <span className="editor-section-kicker">ID Type</span>
-            <span className="editor-role-count">({templates.length})</span>
-          </div>
-          <div className="editor-role-pills" role="group" aria-label="ID type filter">
-            {templates.map(tpl => {
-              const isSelected = tpl.id === activeTemplateId;
-              return (
-                <button
-                  key={tpl.id}
-                  type="button"
-                  aria-pressed={isSelected}
-                  className={`role-filter-pill ${isSelected ? 'is-active' : ''}`}
-                  onClick={() => onTemplateChange?.(tpl.id)}
-                >
-                  {tpl.roleLabel || tpl.name}
-                </button>
-              );
-            })}
-          </div>
+      <div className="editor-type-block">
+        <span className="editor-block-label">ID Type</span>
+        <div className="editor-type-switch" role="group" aria-label="Select ID type">
+          {ID_TYPE_OPTIONS.map(option => {
+            const Icon = option.icon;
+            const active = idType === option.id;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                aria-pressed={active}
+                className={`editor-type-btn ${active ? 'is-active' : ''}`}
+                onClick={() => onIdTypeChange?.(option.id)}
+              >
+                <Icon size={13} strokeWidth={1.9} aria-hidden="true" />
+                <span>{option.label}</span>
+              </button>
+            );
+          })}
         </div>
-      )}
+      </div>
 
       <div className="editor-tabs" role="tablist" aria-label="ID card side">
         <button
@@ -127,7 +105,7 @@ const EditorPanel = ({
             <div className="photo-uploader">
               <div className="photo-thumb">
                 {assets.photo ? (
-                  <img src={assets.photo} alt="Portrait preview" />
+                  <img src={assets.photo} alt="Student portrait preview" />
                 ) : (
                   <span className="photo-placeholder-dot" aria-hidden="true">
                     2×2
@@ -135,7 +113,7 @@ const EditorPanel = ({
                 )}
               </div>
               <div className="photo-meta">
-                <span className="field-label">{labels.photo}</span>
+                <span className="field-label">Student Photo</span>
                 <div className="photo-actions">
                   <label className="subtle-btn">
                     <Upload size={12} strokeWidth={2} aria-hidden="true" />
@@ -143,7 +121,7 @@ const EditorPanel = ({
                     <input
                       type="file"
                       accept="image/*"
-                      aria-label={labels.photoUploadAria}
+                      aria-label="Upload student photo"
                       className="sr-only"
                       onChange={handlePhotoChange}
                     />
@@ -162,32 +140,32 @@ const EditorPanel = ({
             </div>
 
             <label className="field">
-              <span className="field-label">{labels.idNumber}</span>
+              <span className="field-label">ID Number</span>
               <input
                 type="text"
                 value={data.idNumber}
                 onChange={e => onDataChange('idNumber', e.target.value)}
-                placeholder={placeholders.idNumber}
+                placeholder="TC-23-A-00921"
               />
             </label>
 
             <label className="field">
-              <span className="field-label">{labels.fullName}</span>
+              <span className="field-label">Full Name</span>
               <input
                 type="text"
                 value={data.fullName}
                 onChange={e => onDataChange('fullName', e.target.value)}
-                placeholder={placeholders.fullName}
+                placeholder="ROLDAN J. TURTOR"
               />
             </label>
 
             <label className="field">
-              <span className="field-label">{labels.course}</span>
+              <span className="field-label">Course / Program</span>
               <input
                 type="text"
                 value={data.course}
                 onChange={e => onDataChange('course', e.target.value)}
-                placeholder={placeholders.course}
+                placeholder="BSIS"
               />
             </label>
           </section>
@@ -224,9 +202,9 @@ const EditorPanel = ({
             </label>
 
             <div className="field">
-              <span className="field-label">{labels.signature}</span>
+              <span className="field-label">Student Signature</span>
               <SignatureUploader
-                label={labels.signature}
+                label="Student Signature"
                 value={assets.studentSignature || null}
                 adjustment={data.signatureAdjustments?.studentSignature}
                 onChange={url => onAssetChange('studentSignature', url)}

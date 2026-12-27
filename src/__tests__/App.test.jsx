@@ -48,6 +48,7 @@ describe('App integration', () => {
       translate: () => {},
       rotate: () => {},
       scale: () => {},
+      setTransform: () => {},
       createLinearGradient: () => gradient,
       createRadialGradient: () => gradient,
       clearRect: () => {},
@@ -106,35 +107,26 @@ describe('App integration', () => {
     expect(screen.getByLabelText(/full name/i)).toHaveValue('ROLDAN J. TURTOR');
   });
 
-  it('switches between Student, Faculty, Staff, and Visitor IDs via the Tilted Dock while preserving per-role edits', async () => {
+  it('switches between 3D Lanyard and Lanyard Badge ID types while keeping JRMSU card faces and Front/Back synced', async () => {
     const user = userEvent.setup();
     render(<App />);
 
-    // Student ID is active in the Tilted Dock by default
-    const studentDockBtn = screen.getByRole('button', { name: /student id/i });
-    const facultyDockBtn = screen.getByRole('button', { name: /faculty id/i });
-    const visitorDockBtn = screen.getByRole('button', { name: /visitor id/i });
+    // Switch to Lanyard Badge from the sidebar ID Type selector
+    const badgeButtons = screen.getAllByRole('button', { name: /lanyard badge/i });
+    await user.click(badgeButtons[0]);
 
-    expect(studentDockBtn).toHaveAttribute('aria-pressed', 'true');
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /badge\. drag to swing/i })).toBeInTheDocument();
+    });
 
-    // Edit Student full name, then switch to Faculty via Tilted Dock
-    const studentName = screen.getByLabelText(/full name/i);
-    await user.clear(studentName);
-    await user.type(studentName, 'JUAN DELA CRUZ');
+    // Both JRMSU front and back images are mounted on the two 3D CSS faces
+    expect(screen.getByAltText(/student id front preview/i)).toBeInTheDocument();
+    expect(screen.getByAltText(/student id back preview/i)).toBeInTheDocument();
 
-    await user.click(facultyDockBtn);
-    expect(facultyDockBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByLabelText(/employee id/i)).toHaveValue('FAC-23-0142');
-    expect(screen.getByLabelText(/college \/ rank/i)).toHaveValue('FACULTY · CCS');
-
-    // Switch to Visitor Pass via Tilted Dock
-    await user.click(visitorDockBtn);
-    expect(visitorDockBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByLabelText(/pass number/i)).toHaveValue('VIS-2026-004');
-    expect(screen.getByLabelText(/visitor name/i)).toHaveValue('ANA L. MENDOZA');
-
-    // Switching back to Student preserves the earlier Student edit
-    await user.click(studentDockBtn);
-    expect(screen.getByLabelText(/full name/i)).toHaveValue('JUAN DELA CRUZ');
+    // Pressing Enter on the badge flips to back and syncs the sidebar to Back inputs
+    const badgeCard = screen.getByRole('button', { name: /badge\. drag to swing/i });
+    badgeCard.focus();
+    await user.keyboard('{Enter}');
+    expect(screen.getByLabelText(/contact person/i)).toBeInTheDocument();
   });
 });
