@@ -112,7 +112,7 @@ const EditorPanel = ({
                 type="text"
                 value={data.idNumber}
                 onChange={e => onDataChange('idNumber', e.target.value)}
-                placeholder="TC-26-A-00124"
+                placeholder="TC-23-A-00921"
               />
             </label>
 
@@ -122,7 +122,7 @@ const EditorPanel = ({
                 type="text"
                 value={data.fullName}
                 onChange={e => onDataChange('fullName', e.target.value)}
-                placeholder="JUAN DELA CRUZ"
+                placeholder="ROLDAN J. TURTOR"
               />
             </label>
 

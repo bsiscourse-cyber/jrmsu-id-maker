@@ -83,8 +83,8 @@ describe('App integration', () => {
     await user.click(screen.getByRole('tab', { name: /^front$/i }));
     const nameInput = screen.getByLabelText(/full name/i);
     await user.clear(nameInput);
-    await user.type(nameInput, 'ROLDAN J. TURTOR');
-    expect(nameInput).toHaveValue('ROLDAN J. TURTOR');
+    await user.type(nameInput, 'MARIA CLARA');
+    expect(nameInput).toHaveValue('MARIA CLARA');
 
     // Open Settings and edit President Name
     await user.click(screen.getByRole('button', { name: /settings/i }));
@@ -96,6 +96,6 @@ describe('App integration', () => {
 
     // Reset restores default data
     await user.click(screen.getByRole('button', { name: /reset/i }));
-    expect(screen.getByLabelText(/full name/i)).toHaveValue('JUAN DELA CRUZ');
+    expect(screen.getByLabelText(/full name/i)).toHaveValue('ROLDAN J. TURTOR');
   });
 });
