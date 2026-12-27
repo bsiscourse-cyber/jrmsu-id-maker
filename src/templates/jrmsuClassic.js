@@ -506,8 +506,8 @@ export const JRMSU_CLASSIC_TEMPLATE = {
     }
   },
 
-  renderStrap(ctx, data = {}, assets = {}, size = { width: 1152, height: 192, strapColor: '#0b3b75' }) {
-    const width = size.width || 1152;
+  renderStrap(ctx, data = {}, assets = {}, size = { width: 840, height: 192, strapColor: '#0b3b75' }) {
+    const width = size.width || 840;
     const height = size.height || 192;
     const baseColor = size.strapColor || '#0b3b75';
 

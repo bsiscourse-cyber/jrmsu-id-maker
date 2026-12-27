@@ -140,7 +140,7 @@ export const useCardTextures = (template, data, assetUrls = {}, lanyardStyle = {
         } else if (laceMode === 'school' && typeof template.renderStrap === 'function') {
           if (!strapCanvasRef.current) strapCanvasRef.current = document.createElement('canvas');
           const strapCanvas = strapCanvasRef.current;
-          const strapW = 1152;
+          const strapW = 840;
           const strapH = 192;
           if (strapCanvas.width !== strapW || strapCanvas.height !== strapH) {
             strapCanvas.width = strapW;
