@@ -1,3 +1,12 @@
+/*!
+ * JRMSU ID Maker
+ * Made by: Roldan Turtor
+ * Copyright (c) 2026 Roldan Turtor. All rights reserved.
+ *
+ * Unauthorized copying, reproduction, modification, or redistribution
+ * of this source code without permission from Roldan Turtor is prohibited.
+ */
+
 const CRC32_TABLE = (() => {
   const table = new Uint32Array(256);
   for (let i = 0; i < 256; i += 1) {

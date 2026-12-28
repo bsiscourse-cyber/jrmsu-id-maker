@@ -1,12 +1,23 @@
+/*!
+ * JRMSU ID Maker
+ * Made by: Roldan Turtor
+ * Copyright (c) 2026 Roldan Turtor. All rights reserved.
+ *
+ * Unauthorized copying, reproduction, modification, or redistribution
+ * of this source code without permission from Roldan Turtor is prohibited.
+ */
+
 import { useCallback, useMemo, useState } from 'react';
 import Lanyard from './components/Lanyard/Lanyard.jsx';
 import EditorPanel from './components/EditorPanel.jsx';
 import DeviceCounter from './components/DeviceCounter.jsx';
 import SettingsModal from './components/SettingsModal.jsx';
 import StageControls from './components/StageControls.jsx';
+import PasscodeGate from './components/PasscodeGate.jsx';
 import { DEFAULT_TEMPLATE_ID, getTemplateById } from './templates/index.js';
 import { useCardTextures } from './hooks/useCardTextures.js';
 import { buildZipFilename } from './utils/zip.js';
+import { isSessionUnlocked, persistSessionUnlocked } from './utils/passcode.js';
 import './App.css';
 
 const slugify = value =>
@@ -16,7 +27,7 @@ const slugify = value =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '') || 'student-id';
 
-const App = () => {
+const StudioApp = () => {
   const [templateId] = useState(DEFAULT_TEMPLATE_ID);
   const template = useMemo(() => getTemplateById(templateId), [templateId]);
 
@@ -149,6 +160,21 @@ const App = () => {
       />
     </div>
   );
+};
+
+const App = () => {
+  const [unlocked, setUnlocked] = useState(() => isSessionUnlocked());
+
+  const handleUnlock = useCallback(() => {
+    persistSessionUnlocked();
+    setUnlocked(true);
+  }, []);
+
+  if (!unlocked) {
+    return <PasscodeGate onUnlock={handleUnlock} />;
+  }
+
+  return <StudioApp />;
 };
 
 export default App;
