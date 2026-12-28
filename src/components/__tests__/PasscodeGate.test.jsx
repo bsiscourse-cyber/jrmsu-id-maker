@@ -4,13 +4,15 @@ import userEvent from '@testing-library/user-event';
 import PasscodeGate from '../PasscodeGate.jsx';
 
 describe('PasscodeGate', () => {
-  it('renders JRMSU logo, 4 numeric password inputs, rejects wrong passcode, supports Back, and unlocks on valid passcode', async () => {
+  it('auto-submits after 4 digits, supports top-right close button, and unlocks on valid passcode', async () => {
     const user = userEvent.setup();
     const onUnlock = vi.fn();
     const onClose = vi.fn();
     render(<PasscodeGate open onUnlock={onUnlock} onClose={onClose} />);
 
     expect(screen.getByAltText(/jrmsu logo/i)).toHaveAttribute('src', './jrmsu-logo.png');
+    expect(screen.queryByRole('button', { name: /^submit$/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^back$/i })).not.toBeInTheDocument();
 
     const d1 = screen.getByLabelText(/passcode digit 1/i);
     const d2 = screen.getByLabelText(/passcode digit 2/i);
@@ -23,28 +25,19 @@ describe('PasscodeGate', () => {
       expect(input).toHaveAttribute('pattern', '[0-9]*');
     }
 
-    const submitBtn = screen.getByRole('button', { name: /^submit$/i });
-    expect(submitBtn).toBeDisabled();
-
-    // Non-numeric input is ignored; typing 4 wrong digits auto-advances across boxes
+    // Typing 4 wrong digits auto-submits, shows error, and clears inputs
     await user.type(d1, 'a1234');
-    expect(d1).toHaveValue('1');
-    expect(d2).toHaveValue('2');
-    expect(d3).toHaveValue('3');
-    expect(d4).toHaveValue('4');
-
-    await user.click(submitBtn);
     expect(onUnlock).not.toHaveBeenCalled();
     expect(screen.getByRole('alert')).toHaveTextContent(/incorrect passcode/i);
     expect(d1).toHaveValue('');
+    expect(d4).toHaveValue('');
 
-    // Back button closes the modal
-    await user.click(screen.getByRole('button', { name: /^back$/i }));
+    // Top-right close button closes the modal
+    await user.click(screen.getByRole('button', { name: /close passcode prompt/i }));
     expect(onClose).toHaveBeenCalledTimes(1);
 
-    // Entering valid 4-digit passcode unlocks
+    // Typing 4 valid digits auto-unlocks immediately
     await user.type(d1, String(1001 * 2));
-    await user.click(submitBtn);
     expect(onUnlock).toHaveBeenCalledTimes(1);
   });
 });

@@ -11,6 +11,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
+import { X } from 'lucide-react';
 import { verifyPasscode } from '../utils/passcode.js';
 import './PasscodeGate.css';
 
@@ -49,7 +50,26 @@ const PasscodeGate = ({ open = true, onUnlock, onClose }) => {
 
   if (!open) return null;
 
-  const code = digits.join('');
+  const verifyCompleteCode = nextDigits => {
+    const candidate = nextDigits.join('');
+    if (candidate.length < PIN_LENGTH) return false;
+
+    if (verifyPasscode(candidate)) {
+      setError('');
+      setDigits(EMPTY_DIGITS);
+      onUnlock();
+      return true;
+    }
+
+    setError('Incorrect passcode. Please try again.');
+    setDigits(EMPTY_DIGITS);
+    setShaking(false);
+    requestAnimationFrame(() => {
+      setShaking(true);
+      inputRefs.current[0]?.focus();
+    });
+    return true;
+  };
 
   const handleDigitChange = (index, rawValue) => {
     const cleaned = String(rawValue || '').replace(/\D/g, '');
@@ -64,29 +84,23 @@ const PasscodeGate = ({ open = true, onUnlock, onClose }) => {
       return;
     }
 
+    const next = [...digits];
     if (cleaned.length > 1) {
-      // Handle multi-digit paste or autofill across remaining slots
-      setDigits(prev => {
-        const next = [...prev];
-        for (let i = 0; i < cleaned.length && index + i < PIN_LENGTH; i += 1) {
-          next[index + i] = cleaned[i];
-        }
-        return next;
-      });
-      const focusIdx = Math.min(PIN_LENGTH - 1, index + cleaned.length);
-      inputRefs.current[focusIdx]?.focus();
+      for (let i = 0; i < cleaned.length && index + i < PIN_LENGTH; i += 1) {
+        next[index + i] = cleaned[i];
+      }
+    } else {
+      next[index] = cleaned;
+    }
+
+    if (next.every(d => d !== '')) {
+      verifyCompleteCode(next);
       return;
     }
 
-    setDigits(prev => {
-      const next = [...prev];
-      next[index] = cleaned;
-      return next;
-    });
-
-    if (index < PIN_LENGTH - 1) {
-      inputRefs.current[index + 1]?.focus();
-    }
+    setDigits(next);
+    const focusIdx = Math.min(PIN_LENGTH - 1, index + cleaned.length);
+    inputRefs.current[focusIdx]?.focus();
   };
 
   const handleDigitKeyDown = (index, event) => {
@@ -129,24 +143,6 @@ const PasscodeGate = ({ open = true, onUnlock, onClose }) => {
     handleDigitChange(index, cleaned);
   };
 
-  const handleSubmit = event => {
-    event.preventDefault();
-    if (verifyPasscode(code)) {
-      setError('');
-      setDigits(EMPTY_DIGITS);
-      onUnlock();
-      return;
-    }
-
-    setError('Incorrect passcode. Please try again.');
-    setDigits(EMPTY_DIGITS);
-    setShaking(false);
-    requestAnimationFrame(() => {
-      setShaking(true);
-      inputRefs.current[0]?.focus();
-    });
-  };
-
   return (
     <div
       className="passcode-backdrop"
@@ -159,10 +155,21 @@ const PasscodeGate = ({ open = true, onUnlock, onClose }) => {
     >
       <form
         className={`passcode-form-card ${shaking ? 'is-shaking' : ''}`}
-        onSubmit={handleSubmit}
+        onSubmit={e => e.preventDefault()}
         onAnimationEnd={() => setShaking(false)}
         autoComplete="off"
       >
+        {onClose && (
+          <button
+            type="button"
+            className="passcode-close"
+            onClick={onClose}
+            aria-label="Close passcode prompt"
+          >
+            <X size={14} strokeWidth={2.2} aria-hidden="true" />
+          </button>
+        )}
+
         <p className="passcode-heading">Verify</p>
 
         <img
@@ -201,15 +208,6 @@ const PasscodeGate = ({ open = true, onUnlock, onClose }) => {
         <p className="passcode-error" role="alert" aria-live="polite">
           {error}
         </p>
-
-        <div className="passcode-actions">
-          <button type="submit" className="passcode-btn passcode-btn-submit" disabled={code.length < PIN_LENGTH}>
-            Submit
-          </button>
-          <button type="button" className="passcode-btn passcode-btn-back" onClick={onClose}>
-            Back
-          </button>
-        </div>
 
         <p className="passcode-credit">Made by Roldan Turtor</p>
       </form>

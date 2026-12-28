@@ -87,15 +87,13 @@ describe('App integration', () => {
     expect(screen.getByLabelText(/passcode digit 1/i)).toBeInTheDocument();
     expect(screen.queryByLabelText(/president name/i)).not.toBeInTheDocument();
 
-    // Wrong passcode keeps Settings locked
+    // Wrong passcode auto-submits and keeps Settings locked
     await user.type(screen.getByLabelText(/passcode digit 1/i), '9999');
-    await user.click(screen.getByRole('button', { name: /^submit$/i }));
     expect(screen.getByRole('alert')).toHaveTextContent(/incorrect passcode/i);
     expect(screen.queryByLabelText(/president name/i)).not.toBeInTheDocument();
 
-    // Correct passcode unlocks and opens Settings immediately
+    // Correct passcode auto-unlocks and opens Settings immediately
     await user.type(screen.getByLabelText(/passcode digit 1/i), String(1001 * 2));
-    await user.click(screen.getByRole('button', { name: /^submit$/i }));
 
     expect(screen.queryByLabelText(/passcode digit 1/i)).not.toBeInTheDocument();
     expect(screen.getByLabelText(/president name/i)).toBeInTheDocument();
@@ -127,10 +125,9 @@ describe('App integration', () => {
     await user.type(nameInput, 'MARIA CLARA');
     expect(nameInput).toHaveValue('MARIA CLARA');
 
-    // Open Settings -> unlock with passcode -> edit President Name
+    // Open Settings -> auto-unlock with passcode -> edit President Name
     await user.click(screen.getByRole('button', { name: /settings/i }));
     await user.type(screen.getByLabelText(/passcode digit 1/i), String(1001 * 2));
-    await user.click(screen.getByRole('button', { name: /^submit$/i }));
 
     const presInput = screen.getByLabelText(/president name/i);
     await user.clear(presInput);
