@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import PasscodeGate from '../PasscodeGate.jsx';
 
 describe('PasscodeGate', () => {
-  it('shows an error on wrong passcode, supports close, and unlocks on the valid passcode', async () => {
+  it('renders JRMSU logo, 4 numeric password inputs, rejects wrong passcode, supports Back, and unlocks on valid passcode', async () => {
     const user = userEvent.setup();
     const onUnlock = vi.fn();
     const onClose = vi.fn();
@@ -12,29 +12,38 @@ describe('PasscodeGate', () => {
 
     expect(screen.getByAltText(/jrmsu logo/i)).toHaveAttribute('src', './jrmsu-logo.png');
 
-    const input = screen.getByLabelText(/^passcode$/i);
-    const submitBtn = screen.getByRole('button', { name: /unlock settings/i });
+    const d1 = screen.getByLabelText(/passcode digit 1/i);
+    const d2 = screen.getByLabelText(/passcode digit 2/i);
+    const d3 = screen.getByLabelText(/passcode digit 3/i);
+    const d4 = screen.getByLabelText(/passcode digit 4/i);
 
-    expect(input).toHaveAttribute('type', 'password');
+    for (const input of [d1, d2, d3, d4]) {
+      expect(input).toHaveAttribute('type', 'password');
+      expect(input).toHaveAttribute('inputmode', 'numeric');
+      expect(input).toHaveAttribute('pattern', '[0-9]*');
+    }
+
+    const submitBtn = screen.getByRole('button', { name: /^submit$/i });
     expect(submitBtn).toBeDisabled();
 
-    // Wrong passcode
-    await user.type(input, '1234');
+    // Non-numeric input is ignored; typing 4 wrong digits auto-advances across boxes
+    await user.type(d1, 'a1234');
+    expect(d1).toHaveValue('1');
+    expect(d2).toHaveValue('2');
+    expect(d3).toHaveValue('3');
+    expect(d4).toHaveValue('4');
+
     await user.click(submitBtn);
     expect(onUnlock).not.toHaveBeenCalled();
     expect(screen.getByRole('alert')).toHaveTextContent(/incorrect passcode/i);
+    expect(d1).toHaveValue('');
 
-    // Show/hide toggle works
-    await user.click(screen.getByRole('button', { name: /show passcode/i }));
-    expect(input).toHaveAttribute('type', 'text');
-
-    // Close button works
-    await user.click(screen.getByRole('button', { name: /close passcode prompt/i }));
+    // Back button closes the modal
+    await user.click(screen.getByRole('button', { name: /^back$/i }));
     expect(onClose).toHaveBeenCalledTimes(1);
 
-    // Correct passcode
-    await user.clear(input);
-    await user.type(input, String(1001 * 2));
+    // Entering valid 4-digit passcode unlocks
+    await user.type(d1, String(1001 * 2));
     await user.click(submitBtn);
     expect(onUnlock).toHaveBeenCalledTimes(1);
   });

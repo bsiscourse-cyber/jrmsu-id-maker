@@ -84,22 +84,20 @@ describe('App integration', () => {
 
     // Clicking Settings opens passcode prompt and keeps SettingsModal unmounted
     await user.click(screen.getByRole('button', { name: /settings/i }));
-    expect(screen.getByLabelText(/^passcode$/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/passcode digit 1/i)).toBeInTheDocument();
     expect(screen.queryByLabelText(/president name/i)).not.toBeInTheDocument();
 
     // Wrong passcode keeps Settings locked
-    await user.type(screen.getByLabelText(/^passcode$/i), '9999');
-    await user.click(screen.getByRole('button', { name: /unlock settings/i }));
+    await user.type(screen.getByLabelText(/passcode digit 1/i), '9999');
+    await user.click(screen.getByRole('button', { name: /^submit$/i }));
     expect(screen.getByRole('alert')).toHaveTextContent(/incorrect passcode/i);
     expect(screen.queryByLabelText(/president name/i)).not.toBeInTheDocument();
 
     // Correct passcode unlocks and opens Settings immediately
-    const input = screen.getByLabelText(/^passcode$/i);
-    await user.clear(input);
-    await user.type(input, String(1001 * 2));
-    await user.click(screen.getByRole('button', { name: /unlock settings/i }));
+    await user.type(screen.getByLabelText(/passcode digit 1/i), String(1001 * 2));
+    await user.click(screen.getByRole('button', { name: /^submit$/i }));
 
-    expect(screen.queryByLabelText(/^passcode$/i)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/passcode digit 1/i)).not.toBeInTheDocument();
     expect(screen.getByLabelText(/president name/i)).toBeInTheDocument();
     expect(sessionStorage.getItem(SESSION_UNLOCK_KEY)).toBe('1');
   });
@@ -131,8 +129,8 @@ describe('App integration', () => {
 
     // Open Settings -> unlock with passcode -> edit President Name
     await user.click(screen.getByRole('button', { name: /settings/i }));
-    await user.type(screen.getByLabelText(/^passcode$/i), String(1001 * 2));
-    await user.click(screen.getByRole('button', { name: /unlock settings/i }));
+    await user.type(screen.getByLabelText(/passcode digit 1/i), String(1001 * 2));
+    await user.click(screen.getByRole('button', { name: /^submit$/i }));
 
     const presInput = screen.getByLabelText(/president name/i);
     await user.clear(presInput);
