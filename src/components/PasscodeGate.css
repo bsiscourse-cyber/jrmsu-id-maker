@@ -1,31 +1,53 @@
-.passcode-screen {
-  position: relative;
-  width: 100%;
-  min-height: 100%;
+.passcode-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(24, 24, 27, 0.34);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: #fafafa;
-  overflow: hidden;
+  z-index: 50;
 }
 
 .passcode-card {
   position: relative;
-  z-index: 1;
   width: 100%;
-  max-width: 352px;
+  max-width: 356px;
   background: #ffffff;
   border: 1px solid var(--border);
   border-radius: 16px;
   padding: 28px 24px 22px;
   box-shadow:
-    0 20px 44px rgba(24, 24, 27, 0.08),
-    0 2px 8px rgba(24, 24, 27, 0.04);
+    0 24px 56px rgba(24, 24, 27, 0.16),
+    0 4px 14px rgba(24, 24, 27, 0.06);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 18px;
+  gap: 16px;
+}
+
+.passcode-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--ink-muted);
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.passcode-close:hover {
+  background: var(--surface-hover);
+  color: var(--ink);
 }
 
 .passcode-card.is-shaking {
@@ -69,7 +91,7 @@
 .passcode-title {
   margin: 0;
   font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-  font-size: 18px;
+  font-size: 16.5px;
   font-weight: 700;
   letter-spacing: -0.025em;
   color: var(--ink);
@@ -77,8 +99,9 @@
 
 .passcode-subtitle {
   margin: 0;
-  font-size: 13px;
+  font-size: 12.5px;
   color: var(--ink-subtle);
+  line-height: 1.45;
 }
 
 .passcode-form {

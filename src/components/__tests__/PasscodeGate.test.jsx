@@ -4,13 +4,14 @@ import userEvent from '@testing-library/user-event';
 import PasscodeGate from '../PasscodeGate.jsx';
 
 describe('PasscodeGate', () => {
-  it('shows an error on wrong passcode and unlocks on the valid passcode', async () => {
+  it('shows an error on wrong passcode, supports close, and unlocks on the valid passcode', async () => {
     const user = userEvent.setup();
     const onUnlock = vi.fn();
-    render(<PasscodeGate onUnlock={onUnlock} />);
+    const onClose = vi.fn();
+    render(<PasscodeGate open onUnlock={onUnlock} onClose={onClose} />);
 
     const input = screen.getByLabelText(/^passcode$/i);
-    const submitBtn = screen.getByRole('button', { name: /unlock studio/i });
+    const submitBtn = screen.getByRole('button', { name: /unlock settings/i });
 
     expect(input).toHaveAttribute('type', 'password');
     expect(submitBtn).toBeDisabled();
@@ -24,6 +25,10 @@ describe('PasscodeGate', () => {
     // Show/hide toggle works
     await user.click(screen.getByRole('button', { name: /show passcode/i }));
     expect(input).toHaveAttribute('type', 'text');
+
+    // Close button works
+    await user.click(screen.getByRole('button', { name: /close passcode prompt/i }));
+    expect(onClose).toHaveBeenCalledTimes(1);
 
     // Correct passcode
     await user.clear(input);

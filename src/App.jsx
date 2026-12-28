@@ -27,7 +27,7 @@ const slugify = value =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '') || 'student-id';
 
-const StudioApp = () => {
+const App = () => {
   const [templateId] = useState(DEFAULT_TEMPLATE_ID);
   const template = useMemo(() => getTemplateById(templateId), [templateId]);
 
@@ -36,6 +36,8 @@ const StudioApp = () => {
   const [lanyardStyle, setLanyardStyle] = useState(() => ({ ...template.defaultLanyard }));
   const [side, setSide] = useState('front');
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsUnlocked, setSettingsUnlocked] = useState(() => isSessionUnlocked());
+  const [passcodePromptOpen, setPasscodePromptOpen] = useState(false);
   const [webglUnavailable, setWebglUnavailable] = useState(false);
 
   const { frontUrl, backUrl, strapUrl, downloadFace, downloadZip } = useCardTextures(
@@ -91,6 +93,21 @@ const StudioApp = () => {
     setWebglUnavailable(true);
   }, []);
 
+  const handleOpenSettings = useCallback(() => {
+    if (settingsUnlocked) {
+      setSettingsOpen(true);
+    } else {
+      setPasscodePromptOpen(true);
+    }
+  }, [settingsUnlocked]);
+
+  const handleSettingsUnlock = useCallback(() => {
+    persistSessionUnlocked();
+    setSettingsUnlocked(true);
+    setPasscodePromptOpen(false);
+    setSettingsOpen(true);
+  }, []);
+
   const activePreviewUrl = side === 'back' ? backUrl : frontUrl;
 
   return (
@@ -104,7 +121,7 @@ const StudioApp = () => {
         onDataChange={handleDataChange}
         onAssetChange={handleAssetChange}
         onSignatureAdjust={handleSignatureAdjust}
-        onOpenSettings={() => setSettingsOpen(true)}
+        onOpenSettings={handleOpenSettings}
         onReset={handleReset}
         onDownload={handleDownload}
         onDownloadZip={handleDownloadZip}
@@ -146,35 +163,28 @@ const StudioApp = () => {
         <StageControls side={side} onSideChange={setSide} />
       </main>
 
-      <SettingsModal
-        open={settingsOpen}
-        template={template}
-        data={data}
-        assets={assets}
-        lanyardStyle={lanyardStyle}
-        onDataChange={handleDataChange}
-        onAssetChange={handleAssetChange}
-        onSignatureAdjust={handleSignatureAdjust}
-        onLanyardChange={handleLanyardChange}
-        onClose={() => setSettingsOpen(false)}
+      <PasscodeGate
+        open={passcodePromptOpen}
+        onUnlock={handleSettingsUnlock}
+        onClose={() => setPasscodePromptOpen(false)}
       />
+
+      {settingsUnlocked && (
+        <SettingsModal
+          open={settingsOpen}
+          template={template}
+          data={data}
+          assets={assets}
+          lanyardStyle={lanyardStyle}
+          onDataChange={handleDataChange}
+          onAssetChange={handleAssetChange}
+          onSignatureAdjust={handleSignatureAdjust}
+          onLanyardChange={handleLanyardChange}
+          onClose={() => setSettingsOpen(false)}
+        />
+      )}
     </div>
   );
-};
-
-const App = () => {
-  const [unlocked, setUnlocked] = useState(() => isSessionUnlocked());
-
-  const handleUnlock = useCallback(() => {
-    persistSessionUnlocked();
-    setUnlocked(true);
-  }, []);
-
-  if (!unlocked) {
-    return <PasscodeGate onUnlock={handleUnlock} />;
-  }
-
-  return <StudioApp />;
 };
 
 export default App;

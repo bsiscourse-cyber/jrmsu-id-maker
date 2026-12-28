@@ -72,31 +72,39 @@ describe('App integration', () => {
     sessionStorage.clear();
   });
 
-  it('blocks access behind PasscodeGate until the valid passcode is entered', async () => {
+  it('allows normal studio access and requires the valid passcode only when opening Settings', async () => {
     const user = userEvent.setup();
     render(<App />);
 
-    expect(screen.getByLabelText(/^passcode$/i)).toBeInTheDocument();
-    expect(screen.queryByLabelText(/id card editor/i)).not.toBeInTheDocument();
-
-    await user.type(screen.getByLabelText(/^passcode$/i), '9999');
-    await user.click(screen.getByRole('button', { name: /unlock studio/i }));
-    expect(screen.getByRole('alert')).toHaveTextContent(/incorrect passcode/i);
-    expect(screen.queryByLabelText(/id card editor/i)).not.toBeInTheDocument();
-
-    const input = screen.getByLabelText(/^passcode$/i);
-    await user.clear(input);
-    await user.type(input, String(1001 * 2));
-    await user.click(screen.getByRole('button', { name: /unlock studio/i }));
-
+    // Studio opens immediately without a passcode
     await waitFor(() => {
       expect(screen.getByAltText(/student id front preview/i)).toBeInTheDocument();
     });
+    expect(screen.queryByLabelText(/^passcode$/i)).not.toBeInTheDocument();
+
+    // Clicking Settings opens passcode prompt and keeps SettingsModal unmounted
+    await user.click(screen.getByRole('button', { name: /settings/i }));
+    expect(screen.getByLabelText(/^passcode$/i)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/president name/i)).not.toBeInTheDocument();
+
+    // Wrong passcode keeps Settings locked
+    await user.type(screen.getByLabelText(/^passcode$/i), '9999');
+    await user.click(screen.getByRole('button', { name: /unlock settings/i }));
+    expect(screen.getByRole('alert')).toHaveTextContent(/incorrect passcode/i);
+    expect(screen.queryByLabelText(/president name/i)).not.toBeInTheDocument();
+
+    // Correct passcode unlocks and opens Settings immediately
+    const input = screen.getByLabelText(/^passcode$/i);
+    await user.clear(input);
+    await user.type(input, String(1001 * 2));
+    await user.click(screen.getByRole('button', { name: /unlock settings/i }));
+
+    expect(screen.queryByLabelText(/^passcode$/i)).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/president name/i)).toBeInTheDocument();
     expect(sessionStorage.getItem(SESSION_UNLOCK_KEY)).toBe('1');
   });
 
   it('syncs Front/Back switch between floating stage controls and sidebar, edits fields, resets, and falls back gracefully when WebGL is unavailable', async () => {
-    sessionStorage.setItem(SESSION_UNLOCK_KEY, '1');
     const user = userEvent.setup();
     render(<App />);
 
@@ -121,8 +129,11 @@ describe('App integration', () => {
     await user.type(nameInput, 'MARIA CLARA');
     expect(nameInput).toHaveValue('MARIA CLARA');
 
-    // Open Settings and edit President Name
+    // Open Settings -> unlock with passcode -> edit President Name
     await user.click(screen.getByRole('button', { name: /settings/i }));
+    await user.type(screen.getByLabelText(/^passcode$/i), String(1001 * 2));
+    await user.click(screen.getByRole('button', { name: /unlock settings/i }));
+
     const presInput = screen.getByLabelText(/president name/i);
     await user.clear(presInput);
     await user.type(presInput, 'DR. NEW PRESIDENT');
@@ -135,7 +146,6 @@ describe('App integration', () => {
   });
 
   it('downloads a zip named fullname-course.zip when clicking Download ZIP', async () => {
-    sessionStorage.setItem(SESSION_UNLOCK_KEY, '1');
     HTMLCanvasElement.prototype.toDataURL = vi.fn(() => `data:image/png;base64,${btoa('CARD_PNG')}`);
 
     const origCreateObjectURL = URL.createObjectURL;

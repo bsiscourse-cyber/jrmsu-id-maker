@@ -7,16 +7,36 @@
  * of this source code without permission from Roldan Turtor is prohibited.
  */
 
-import { useState } from 'react';
-import { ArrowRight, Eye, EyeOff, Lock } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowRight, Eye, EyeOff, Lock, X } from 'lucide-react';
 import { verifyPasscode } from '../utils/passcode.js';
 import './PasscodeGate.css';
 
-const PasscodeGate = ({ onUnlock }) => {
+const PasscodeGate = ({ open = true, onUnlock, onClose }) => {
   const [value, setValue] = useState('');
   const [showPasscode, setShowPasscode] = useState(false);
   const [error, setError] = useState('');
   const [shaking, setShaking] = useState(false);
+
+  useEffect(() => {
+    if (!open) {
+      setValue('');
+      setShowPasscode(false);
+      setError('');
+      setShaking(false);
+      return undefined;
+    }
+
+    const handleKeyDown = event => {
+      if (event.key === 'Escape') {
+        onClose?.();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [open, onClose]);
+
+  if (!open) return null;
 
   const handleSubmit = event => {
     event.preventDefault();
@@ -33,20 +53,37 @@ const PasscodeGate = ({ onUnlock }) => {
   };
 
   return (
-    <div className="passcode-screen">
-      <div className="stage-grid-bg" aria-hidden="true" />
-      <main
+    <div
+      className="passcode-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Settings passcode"
+      onMouseDown={e => {
+        if (e.target === e.currentTarget) onClose?.();
+      }}
+    >
+      <div
         className={`passcode-card ${shaking ? 'is-shaking' : ''}`}
         onAnimationEnd={() => setShaking(false)}
-        aria-label="Passcode access"
       >
+        {onClose && (
+          <button
+            type="button"
+            className="passcode-close"
+            onClick={onClose}
+            aria-label="Close passcode prompt"
+          >
+            <X size={14} strokeWidth={2.2} aria-hidden="true" />
+          </button>
+        )}
+
         <div className="passcode-badge" aria-hidden="true">
           <Lock size={18} strokeWidth={2} />
         </div>
 
         <div className="passcode-header">
-          <h1 className="passcode-title">ID Maker</h1>
-          <p className="passcode-subtitle">Enter passcode to access the studio</p>
+          <h2 className="passcode-title">Settings Protected</h2>
+          <p className="passcode-subtitle">Enter passcode to edit officials &amp; card settings</p>
         </div>
 
         <form className="passcode-form" onSubmit={handleSubmit} autoComplete="off">
@@ -89,13 +126,13 @@ const PasscodeGate = ({ onUnlock }) => {
           )}
 
           <button type="submit" className="passcode-submit" disabled={!value.trim()}>
-            <span>Unlock Studio</span>
+            <span>Unlock Settings</span>
             <ArrowRight size={14} strokeWidth={2.2} aria-hidden="true" />
           </button>
         </form>
 
-        <p className="passcode-credit">Made by Roldan Turtor</p>
-      </main>
+        <p className="passcode-credit">Authorized access only · Made by Roldan Turtor</p>
+      </div>
     </div>
   );
 };
