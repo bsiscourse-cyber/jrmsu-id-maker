@@ -10,6 +10,8 @@ describe('PasscodeGate', () => {
     const onClose = vi.fn();
     render(<PasscodeGate open onUnlock={onUnlock} onClose={onClose} />);
 
+    expect(screen.getByAltText(/jrmsu logo/i)).toHaveAttribute('src', './jrmsu-logo.png');
+
     const input = screen.getByLabelText(/^passcode$/i);
     const submitBtn = screen.getByRole('button', { name: /unlock settings/i });
 

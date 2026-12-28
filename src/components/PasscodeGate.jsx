@@ -8,7 +8,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import { ArrowRight, Eye, EyeOff, Lock, X } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, X } from 'lucide-react';
 import { verifyPasscode } from '../utils/passcode.js';
 import './PasscodeGate.css';
 
@@ -77,8 +77,13 @@ const PasscodeGate = ({ open = true, onUnlock, onClose }) => {
           </button>
         )}
 
-        <div className="passcode-badge" aria-hidden="true">
-          <Lock size={18} strokeWidth={2} />
+        <div className="passcode-badge">
+          <img
+            src="./jrmsu-logo.png"
+            alt="JRMSU Logo"
+            className="passcode-logo"
+            draggable={false}
+          />
         </div>
 
         <div className="passcode-header">
