@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createZipBlob, dataUrlToUint8Array } from '../utils/zip.js';
 
 const imagePromiseCache = new Map();
 const imageResolvedCache = new Map();
@@ -207,10 +208,35 @@ export const useCardTextures = (template, data, assetUrls = {}, lanyardStyle = {
     document.body.removeChild(link);
   }, []);
 
+  const downloadZip = useCallback((filename = 'student-id.zip') => {
+    if (typeof document === 'undefined' || typeof URL === 'undefined') return;
+    const { frontUrl: currentFront, backUrl: currentBack } = latestUrlsRef.current;
+    const baseName = String(filename || 'student-id.zip').replace(/\.zip$/i, '') || 'student-id';
+    const zipFilename = /\.zip$/i.test(filename) ? filename : `${baseName}.zip`;
+
+    const files = [];
+    const frontBytes = dataUrlToUint8Array(currentFront);
+    if (frontBytes) files.push({ name: `${baseName}-front.png`, data: frontBytes });
+    const backBytes = dataUrlToUint8Array(currentBack);
+    if (backBytes) files.push({ name: `${baseName}-back.png`, data: backBytes });
+    if (files.length === 0) return;
+
+    const blob = createZipBlob(files);
+    const objectUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = objectUrl;
+    link.download = zipFilename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+  }, []);
+
   return {
     frontUrl: urls.frontUrl,
     backUrl: urls.backUrl,
     strapUrl: urls.strapUrl,
-    downloadFace
+    downloadFace,
+    downloadZip
   };
 };

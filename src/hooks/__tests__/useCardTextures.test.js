@@ -98,6 +98,51 @@ describe('useCardTextures', () => {
     clickSpy.mockRestore();
   });
 
+  it('triggers a ZIP anchor download containing front and back PNGs via downloadZip', async () => {
+    HTMLCanvasElement.prototype.toDataURL = vi.fn(() => `data:image/png;base64,${btoa('FAKE_PNG')}`);
+
+    const template = {
+      id: 'test-tpl',
+      width: 1024,
+      height: 1440,
+      renderFront: vi.fn(),
+      renderBack: vi.fn()
+    };
+
+    const origCreateObjectURL = URL.createObjectURL;
+    const origRevokeObjectURL = URL.revokeObjectURL;
+    let capturedBlob = null;
+    URL.createObjectURL = vi.fn(blob => {
+      capturedBlob = blob;
+      return 'blob:zip-preview';
+    });
+    URL.revokeObjectURL = vi.fn();
+
+    let downloadedName = '';
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function () {
+      downloadedName = this.download;
+    });
+
+    const { result } = renderHook(() => useCardTextures(template, { fullName: 'Juan' }, {}));
+
+    await waitFor(() => {
+      expect(result.current.frontUrl).toBeTruthy();
+      expect(result.current.backUrl).toBeTruthy();
+    });
+
+    result.current.downloadZip('juan-dela-cruz-bsit.zip');
+
+    expect(URL.createObjectURL).toHaveBeenCalledTimes(1);
+    expect(capturedBlob).toBeInstanceOf(Blob);
+    expect(capturedBlob.type).toBe('application/zip');
+    expect(clickSpy).toHaveBeenCalledTimes(1);
+    expect(downloadedName).toBe('juan-dela-cruz-bsit.zip');
+
+    clickSpy.mockRestore();
+    URL.createObjectURL = origCreateObjectURL;
+    URL.revokeObjectURL = origRevokeObjectURL;
+  });
+
   it('explicitly requests card webfonts via document.fonts.load so canvas repaints with loaded fonts', async () => {
     const loadSpy = vi.fn(() => Promise.resolve([]));
     const origFonts = document.fonts;

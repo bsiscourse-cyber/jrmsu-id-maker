@@ -1,4 +1,4 @@
-import { Download, RotateCcw, SlidersHorizontal, Upload } from 'lucide-react';
+import { Download, FileArchive, RotateCcw, SlidersHorizontal, Upload } from 'lucide-react';
 import SignatureUploader from './SignatureUploader.jsx';
 import './EditorPanel.css';
 
@@ -22,7 +22,8 @@ const EditorPanel = ({
   onSignatureAdjust,
   onOpenSettings,
   onReset,
-  onDownload
+  onDownload,
+  onDownloadZip
 }) => {
   const handlePhotoChange = event => {
     const file = event.target.files?.[0];
@@ -187,13 +188,21 @@ const EditorPanel = ({
       </div>
 
       <footer className="editor-footer">
-        <button type="button" className="export-btn export-btn-primary" onClick={() => onDownload('front')}>
-          <Download size={13} strokeWidth={2.2} aria-hidden="true" />
+        <button type="button" className="export-btn" onClick={() => onDownload('front')}>
+          <Download size={13} strokeWidth={2} aria-hidden="true" />
           <span>Download Front</span>
         </button>
         <button type="button" className="export-btn" onClick={() => onDownload('back')}>
           <Download size={13} strokeWidth={2} aria-hidden="true" />
           <span>Download Back</span>
+        </button>
+        <button
+          type="button"
+          className="export-btn export-btn-primary export-btn-full"
+          onClick={onDownloadZip}
+        >
+          <FileArchive size={13} strokeWidth={2.2} aria-hidden="true" />
+          <span>Download ZIP</span>
         </button>
       </footer>
     </aside>

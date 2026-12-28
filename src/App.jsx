@@ -6,6 +6,7 @@ import SettingsModal from './components/SettingsModal.jsx';
 import StageControls from './components/StageControls.jsx';
 import { DEFAULT_TEMPLATE_ID, getTemplateById } from './templates/index.js';
 import { useCardTextures } from './hooks/useCardTextures.js';
+import { buildZipFilename } from './utils/zip.js';
 import './App.css';
 
 const slugify = value =>
@@ -26,7 +27,12 @@ const App = () => {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [webglUnavailable, setWebglUnavailable] = useState(false);
 
-  const { frontUrl, backUrl, strapUrl, downloadFace } = useCardTextures(template, data, assets, lanyardStyle);
+  const { frontUrl, backUrl, strapUrl, downloadFace, downloadZip } = useCardTextures(
+    template,
+    data,
+    assets,
+    lanyardStyle
+  );
 
   const handleDataChange = useCallback((field, value) => {
     setData(prev => ({ ...prev, [field]: value }));
@@ -65,6 +71,11 @@ const App = () => {
     [data.idNumber, data.fullName, downloadFace]
   );
 
+  const handleDownloadZip = useCallback(() => {
+    const zipFilename = buildZipFilename(data.fullName, data.course);
+    downloadZip(zipFilename);
+  }, [data.fullName, data.course, downloadZip]);
+
   const handleWebGLError = useCallback(() => {
     setWebglUnavailable(true);
   }, []);
@@ -85,6 +96,7 @@ const App = () => {
         onOpenSettings={() => setSettingsOpen(true)}
         onReset={handleReset}
         onDownload={handleDownload}
+        onDownloadZip={handleDownloadZip}
       />
 
       <main className="studio-stage" aria-label="3D ID card preview">

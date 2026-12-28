@@ -106,4 +106,41 @@ describe('App integration', () => {
     await user.click(screen.getByRole('button', { name: /reset/i }));
     expect(screen.getByLabelText(/full name/i)).toHaveValue('ROLDAN J. TURTOR');
   });
+
+  it('downloads a zip named fullname-course.zip when clicking Download ZIP', async () => {
+    HTMLCanvasElement.prototype.toDataURL = vi.fn(() => `data:image/png;base64,${btoa('CARD_PNG')}`);
+
+    const origCreateObjectURL = URL.createObjectURL;
+    const origRevokeObjectURL = URL.revokeObjectURL;
+    URL.createObjectURL = vi.fn(() => 'blob:mock-zip');
+    URL.revokeObjectURL = vi.fn();
+
+    let downloadedName = '';
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function () {
+      downloadedName = this.download;
+    });
+
+    const user = userEvent.setup();
+    render(<App />);
+
+    await waitFor(() => {
+      expect(screen.getByAltText(/student id front preview/i)).toBeInTheDocument();
+    });
+
+    const nameInput = screen.getByLabelText(/full name/i);
+    const courseInput = screen.getByLabelText(/course/i);
+    await user.clear(nameInput);
+    await user.type(nameInput, 'MARIA CLARA');
+    await user.clear(courseInput);
+    await user.type(courseInput, 'BSIT');
+
+    await user.click(screen.getByRole('button', { name: /download zip/i }));
+
+    expect(clickSpy).toHaveBeenCalledTimes(1);
+    expect(downloadedName).toBe('maria-clara-bsit.zip');
+
+    clickSpy.mockRestore();
+    URL.createObjectURL = origCreateObjectURL;
+    URL.revokeObjectURL = origRevokeObjectURL;
+  });
 });

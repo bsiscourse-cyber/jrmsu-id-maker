@@ -16,7 +16,8 @@ const baseProps = () => ({
   onAssetChange: vi.fn(),
   onOpenSettings: vi.fn(),
   onReset: vi.fn(),
-  onDownload: vi.fn()
+  onDownload: vi.fn(),
+  onDownloadZip: vi.fn()
 });
 
 describe('EditorPanel', () => {
@@ -61,6 +62,9 @@ describe('EditorPanel', () => {
 
     await user.click(screen.getByRole('button', { name: /download back/i }));
     expect(props.onDownload).toHaveBeenCalledWith('back');
+
+    await user.click(screen.getByRole('button', { name: /download zip/i }));
+    expect(props.onDownloadZip).toHaveBeenCalledTimes(1);
   });
 });
 
