@@ -8,8 +8,8 @@ import { JRMSU_CLASSIC_TEMPLATE } from '../../templates/jrmsuClassic.js';
 import { TEMPLATES } from '../../templates/index.js';
 
 const baseProps = () => ({
-  templateId: 'jrmsu-executive',
-  templateName: 'JRMSU Executive',
+  templateId: 'jrmsu-classic',
+  templateName: 'JRMSU Classic',
   templates: TEMPLATES,
   side: 'front',
   data: { ...JRMSU_CLASSIC_TEMPLATE.defaultData },
@@ -77,10 +77,10 @@ describe('EditorPanel', () => {
     render(<EditorPanel {...props} />);
 
     const styleSelect = screen.getByLabelText(/id style/i);
-    expect(styleSelect).toHaveValue('jrmsu-executive');
+    expect(styleSelect).toHaveValue('jrmsu-classic');
 
-    await user.selectOptions(styleSelect, 'jrmsu-classic');
-    expect(props.onTemplateChange).toHaveBeenCalledWith('jrmsu-classic');
+    await user.selectOptions(styleSelect, 'jrmsu-executive');
+    expect(props.onTemplateChange).toHaveBeenCalledWith('jrmsu-executive');
 
     await user.selectOptions(styleSelect, 'jrmsu-obsidian');
     expect(props.onTemplateChange).toHaveBeenCalledWith('jrmsu-obsidian');

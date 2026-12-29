@@ -14,7 +14,7 @@ const readFileAsDataUrl = (file, onLoad) => {
 
 const EditorPanel = ({
   templateId,
-  templateName = 'JRMSU Executive',
+  templateName = 'JRMSU Classic',
   templates = TEMPLATES,
   side,
   data,

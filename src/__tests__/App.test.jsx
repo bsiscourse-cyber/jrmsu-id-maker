@@ -186,14 +186,14 @@ describe('App integration', () => {
     });
 
     const styleSelect = screen.getByLabelText(/id style/i);
-    expect(styleSelect).toHaveValue('jrmsu-executive');
+    expect(styleSelect).toHaveValue('jrmsu-classic');
 
     const nameInput = screen.getByLabelText(/full name/i);
     await user.clear(nameInput);
     await user.type(nameInput, 'JUAN DELA CRUZ');
 
-    await user.selectOptions(styleSelect, 'jrmsu-classic');
-    expect(styleSelect).toHaveValue('jrmsu-classic');
+    await user.selectOptions(styleSelect, 'jrmsu-executive');
+    expect(styleSelect).toHaveValue('jrmsu-executive');
     expect(nameInput).toHaveValue('JUAN DELA CRUZ');
 
     await user.selectOptions(styleSelect, 'jrmsu-obsidian');
@@ -202,6 +202,10 @@ describe('App integration', () => {
 
     await user.selectOptions(styleSelect, 'jrmsu-prestige');
     expect(styleSelect).toHaveValue('jrmsu-prestige');
+    expect(nameInput).toHaveValue('JUAN DELA CRUZ');
+
+    await user.selectOptions(styleSelect, 'jrmsu-classic');
+    expect(styleSelect).toHaveValue('jrmsu-classic');
     expect(nameInput).toHaveValue('JUAN DELA CRUZ');
   });
 });

@@ -71,13 +71,13 @@ const createMockCtx = () => {
 };
 
 describe('Template Registry', () => {
-  it('registers JRMSU Executive as default alongside Obsidian, Prestige, and Classic with safe fallback', () => {
-    expect(DEFAULT_TEMPLATE_ID).toBe('jrmsu-executive');
+  it('registers JRMSU Classic as default alongside Executive, Obsidian, and Prestige with safe fallback', () => {
+    expect(DEFAULT_TEMPLATE_ID).toBe('jrmsu-classic');
     expect(TEMPLATES.map(t => t.id)).toEqual([
+      'jrmsu-classic',
       'jrmsu-executive',
       'jrmsu-obsidian',
-      'jrmsu-prestige',
-      'jrmsu-classic'
+      'jrmsu-prestige'
     ]);
     expect(getTemplateById('jrmsu-executive')).toBe(JRMSU_EXECUTIVE_TEMPLATE);
     expect(getTemplateById('jrmsu-obsidian')).toBe(JRMSU_OBSIDIAN_TEMPLATE);
@@ -87,7 +87,7 @@ describe('Template Registry', () => {
     expect(tpl.width).toBe(1024);
     expect(tpl.height).toBe(1624);
     expect(tpl.orientation).toBe('portrait');
-    expect(getTemplateById('non-existent-id')).toBe(JRMSU_EXECUTIVE_TEMPLATE);
+    expect(getTemplateById('non-existent-id')).toBe(JRMSU_CLASSIC_TEMPLATE);
   });
 });
 
