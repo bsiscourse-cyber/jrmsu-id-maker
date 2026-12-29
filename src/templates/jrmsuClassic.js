@@ -42,6 +42,10 @@ const drawRightRoundedRect = (ctx, x, y, w, h, r) => {
 export const JRMSU_CLASSIC_TEMPLATE = {
   id: 'jrmsu-classic',
   name: 'JRMSU Classic',
+  optionLabel: 'Classic — Original JRMSU',
+  badge: 'Original',
+  description: 'Original blue and yellow JRMSU layout',
+  swatch: ['#0572ce', '#f8d41f'],
   orientation: 'portrait',
   width: 1024,
   height: 1440,

@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_TEMPLATE_ID, getTemplateById, TEMPLATES } from '../index.js';
 import { JRMSU_CLASSIC_TEMPLATE } from '../jrmsuClassic.js';
+import { JRMSU_EXECUTIVE_TEMPLATE } from '../jrmsuExecutive.js';
+import { JRMSU_OBSIDIAN_TEMPLATE } from '../jrmsuObsidian.js';
+import { JRMSU_PRESTIGE_TEMPLATE } from '../jrmsuPrestige.js';
 import { fitTextSize, wrapLines } from '../canvasUtils.js';
 
 const createMockCtx = () => {
@@ -68,15 +71,23 @@ const createMockCtx = () => {
 };
 
 describe('Template Registry', () => {
-  it('registers JRMSU Classic as default and falls back safely on unknown IDs', () => {
-    expect(DEFAULT_TEMPLATE_ID).toBe('jrmsu-classic');
-    expect(TEMPLATES.length).toBeGreaterThanOrEqual(1);
+  it('registers JRMSU Executive as default alongside Obsidian, Prestige, and Classic with safe fallback', () => {
+    expect(DEFAULT_TEMPLATE_ID).toBe('jrmsu-executive');
+    expect(TEMPLATES.map(t => t.id)).toEqual([
+      'jrmsu-executive',
+      'jrmsu-obsidian',
+      'jrmsu-prestige',
+      'jrmsu-classic'
+    ]);
+    expect(getTemplateById('jrmsu-executive')).toBe(JRMSU_EXECUTIVE_TEMPLATE);
+    expect(getTemplateById('jrmsu-obsidian')).toBe(JRMSU_OBSIDIAN_TEMPLATE);
+    expect(getTemplateById('jrmsu-prestige')).toBe(JRMSU_PRESTIGE_TEMPLATE);
     const tpl = getTemplateById('jrmsu-classic');
     expect(tpl).toBe(JRMSU_CLASSIC_TEMPLATE);
     expect(tpl.width).toBe(1024);
     expect(tpl.height).toBe(1440);
     expect(tpl.orientation).toBe('portrait');
-    expect(getTemplateById('non-existent-id')).toBe(JRMSU_CLASSIC_TEMPLATE);
+    expect(getTemplateById('non-existent-id')).toBe(JRMSU_EXECUTIVE_TEMPLATE);
   });
 });
 
@@ -197,4 +208,63 @@ describe('JRMSU Classic Canvas Renderer', () => {
     expect(strapTexts).toContain('JOSE RIZAL MEMORIAL STATE UNIVERSITY');
     expect(strapTexts).toContain('TAMPILISAN CAMPUS');
   });
+});
+
+describe('Premium JRMSU Canvas Renderers', () => {
+  const premiumTemplates = [JRMSU_EXECUTIVE_TEMPLATE, JRMSU_OBSIDIAN_TEMPLATE, JRMSU_PRESTIGE_TEMPLATE];
+
+  it.each(premiumTemplates)(
+    '$name renders official logo seal, student details, back signatories, QR code, strap, and handles empty data safely',
+    template => {
+      expect(template.defaultSealUrl).toBe('./jrmsu-logo.png');
+      expect(template.width).toBe(1024);
+      expect(template.height).toBe(1440);
+      expect(template.orientation).toBe('portrait');
+
+      const frontCtx = createMockCtx();
+      template.renderFront(frontCtx, template.defaultData, {}, { width: 1024, height: 1440 });
+      const frontJoined = frontCtx.texts.map(item => item.text).join(' ').toUpperCase();
+
+      expect(frontJoined).toContain('REPUBLIC OF THE PHILIPPINES');
+      expect(frontJoined).toContain('JOSE RIZAL MEMORIAL');
+      expect(frontJoined).toContain('STATE UNIVERSITY');
+      expect(frontJoined).toContain('TAMPILISAN CAMPUS');
+      expect(frontJoined).toContain(template.defaultData.idNumber.toUpperCase());
+      expect(frontJoined).toContain(template.defaultData.fullName.toUpperCase());
+      expect(frontJoined).toContain(template.defaultData.course.toUpperCase());
+      expect(frontJoined).toContain('MARIA RIO ABDON-NAGUIT, PH. D.');
+      expect(frontJoined).toContain('UNIVERSITY PRESIDENT');
+      expect(frontCtx.arcs.some(arc => arc.r >= 70)).toBe(true);
+
+      const backCtx = createMockCtx();
+      template.renderBack(backCtx, template.defaultData, {}, { width: 1024, height: 1440 });
+      const backTexts = backCtx.texts.map(item => item.text);
+      expect(backTexts).toContain('In case of emergency, please contact:');
+      expect(backTexts).toContain(template.defaultData.emergencyName);
+      expect(backTexts).toContain(template.defaultData.emergencyPhone);
+      expect(backTexts).toContain("Student's Signature");
+      expect(backTexts).toContain('GEMARIE B. BAQUILLER, E.M.D');
+      expect(backTexts).toContain('DANA FAYE TALAMISAN SALUNDAGUIT, Ed. D');
+      expect(backTexts).toContain('NON-TRANSFERABLE');
+      expect(backTexts.join(' ').toUpperCase()).not.toContain('ENROLLED');
+
+      const qrModules = backCtx.rects.filter(r => r.x >= 720 && r.y >= 1140 && r.w < 20 && r.h < 20);
+      expect(qrModules.length).toBeGreaterThan(100);
+
+      const strapCtx = createMockCtx();
+      template.renderStrap(strapCtx, template.defaultData, {}, { width: 840, height: 192 });
+      const strapJoined = strapCtx.texts.map(item => item.text).join(' ');
+      expect(strapJoined).toContain('JOSE RIZAL MEMORIAL STATE UNIVERSITY');
+      expect(strapJoined).toContain('TAMPILISAN CAMPUS');
+
+      const emptyData = Object.fromEntries(Object.keys(template.defaultData).map(k => [k, '']));
+      const emptyFront = createMockCtx();
+      const emptyBack = createMockCtx();
+      expect(() => template.renderFront(emptyFront, emptyData, {}, { width: 1024, height: 1440 })).not.toThrow();
+      expect(() => template.renderBack(emptyBack, emptyData, {}, { width: 1024, height: 1440 })).not.toThrow();
+      const emptyJoined = [...emptyFront.texts, ...emptyBack.texts].map(item => item.text).join(' ');
+      expect(emptyJoined).not.toContain('undefined');
+      expect(emptyJoined).not.toContain('NaN');
+    }
+  );
 });

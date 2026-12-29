@@ -14,7 +14,7 @@ import DeviceCounter from './components/DeviceCounter.jsx';
 import SettingsModal from './components/SettingsModal.jsx';
 import StageControls from './components/StageControls.jsx';
 import PasscodeGate from './components/PasscodeGate.jsx';
-import { DEFAULT_TEMPLATE_ID, getTemplateById } from './templates/index.js';
+import { DEFAULT_TEMPLATE_ID, getTemplateById, TEMPLATES } from './templates/index.js';
 import { useCardTextures } from './hooks/useCardTextures.js';
 import { buildZipFilename } from './utils/zip.js';
 import { isSessionUnlocked, persistSessionUnlocked } from './utils/passcode.js';
@@ -28,7 +28,7 @@ const slugify = value =>
     .replace(/^-+|-+$/g, '') || 'student-id';
 
 const App = () => {
-  const [templateId] = useState(DEFAULT_TEMPLATE_ID);
+  const [templateId, setTemplateId] = useState(DEFAULT_TEMPLATE_ID);
   const template = useMemo(() => getTemplateById(templateId), [templateId]);
 
   const [data, setData] = useState(() => ({ ...template.defaultData }));
@@ -67,6 +67,15 @@ const App = () => {
 
   const handleLanyardChange = useCallback((key, value) => {
     setLanyardStyle(prev => ({ ...prev, [key]: value }));
+  }, []);
+
+  const handleTemplateChange = useCallback(nextId => {
+    const nextTemplate = getTemplateById(nextId);
+    setTemplateId(nextTemplate.id);
+    setLanyardStyle(prev => ({
+      ...nextTemplate.defaultLanyard,
+      laceMode: prev.laceMode === 'custom' ? 'custom' : nextTemplate.defaultLanyard.laceMode
+    }));
   }, []);
 
   const handleReset = useCallback(() => {
@@ -113,10 +122,13 @@ const App = () => {
   return (
     <div className="studio-shell">
       <EditorPanel
+        templateId={template.id}
         templateName={template.name}
+        templates={TEMPLATES}
         side={side}
         data={data}
         assets={assets}
+        onTemplateChange={handleTemplateChange}
         onSideChange={setSide}
         onDataChange={handleDataChange}
         onAssetChange={handleAssetChange}

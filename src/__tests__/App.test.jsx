@@ -176,4 +176,32 @@ describe('App integration', () => {
     URL.createObjectURL = origCreateObjectURL;
     URL.revokeObjectURL = origRevokeObjectURL;
   });
+
+  it('switches ID styles via the dropdown (including back to JRMSU Classic) while preserving student inputs', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await waitFor(() => {
+      expect(screen.getByAltText(/student id front preview/i)).toBeInTheDocument();
+    });
+
+    const styleSelect = screen.getByLabelText(/id style/i);
+    expect(styleSelect).toHaveValue('jrmsu-executive');
+
+    const nameInput = screen.getByLabelText(/full name/i);
+    await user.clear(nameInput);
+    await user.type(nameInput, 'JUAN DELA CRUZ');
+
+    await user.selectOptions(styleSelect, 'jrmsu-classic');
+    expect(styleSelect).toHaveValue('jrmsu-classic');
+    expect(nameInput).toHaveValue('JUAN DELA CRUZ');
+
+    await user.selectOptions(styleSelect, 'jrmsu-obsidian');
+    expect(styleSelect).toHaveValue('jrmsu-obsidian');
+    expect(nameInput).toHaveValue('JUAN DELA CRUZ');
+
+    await user.selectOptions(styleSelect, 'jrmsu-prestige');
+    expect(styleSelect).toHaveValue('jrmsu-prestige');
+    expect(nameInput).toHaveValue('JUAN DELA CRUZ');
+  });
 });

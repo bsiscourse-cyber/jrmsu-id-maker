@@ -1,5 +1,6 @@
 import { Download, FileArchive, RotateCcw, SlidersHorizontal, Upload } from 'lucide-react';
 import SignatureUploader from './SignatureUploader.jsx';
+import { TEMPLATES } from '../templates/index.js';
 import './EditorPanel.css';
 
 const readFileAsDataUrl = (file, onLoad) => {
@@ -12,10 +13,13 @@ const readFileAsDataUrl = (file, onLoad) => {
 };
 
 const EditorPanel = ({
-  templateName = 'JRMSU Classic',
+  templateId,
+  templateName = 'JRMSU Executive',
+  templates = TEMPLATES,
   side,
   data,
   assets,
+  onTemplateChange,
   onSideChange,
   onDataChange,
   onAssetChange,
@@ -25,6 +29,11 @@ const EditorPanel = ({
   onDownload,
   onDownloadZip
 }) => {
+  const activeTemplate =
+    templates.find(item => item.id === templateId) ||
+    templates.find(item => item.name === templateName) ||
+    templates[0];
+  const swatchColors = activeTemplate?.swatch || ['#0a1d47', '#d4af37'];
   const handlePhotoChange = event => {
     const file = event.target.files?.[0];
     if (file) readFileAsDataUrl(file, url => onAssetChange('photo', url));
@@ -49,6 +58,37 @@ const EditorPanel = ({
           </button>
         </div>
       </header>
+
+      <div className="style-switcher">
+        <div className="style-switcher-head">
+          <label htmlFor="id-style-select" className="field-label">
+            ID Style
+          </label>
+          {activeTemplate?.badge && <span className="style-badge">{activeTemplate.badge}</span>}
+        </div>
+        <div className="style-select-wrap">
+          <span
+            className="style-swatch"
+            aria-hidden="true"
+            style={{
+              background: `linear-gradient(135deg, ${swatchColors[0]} 50%, ${swatchColors[1]} 50%)`
+            }}
+          />
+          <select
+            id="id-style-select"
+            className="style-select"
+            aria-label="ID Style"
+            value={activeTemplate?.id || ''}
+            onChange={e => onTemplateChange?.(e.target.value)}
+          >
+            {templates.map(item => (
+              <option key={item.id} value={item.id}>
+                {item.optionLabel || item.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
 
       <div className="editor-tabs" role="tablist" aria-label="ID card side">
         <button

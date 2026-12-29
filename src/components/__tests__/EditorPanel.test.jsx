@@ -5,12 +5,16 @@ import EditorPanel from '../EditorPanel.jsx';
 import SettingsModal from '../SettingsModal.jsx';
 import StageControls from '../StageControls.jsx';
 import { JRMSU_CLASSIC_TEMPLATE } from '../../templates/jrmsuClassic.js';
+import { TEMPLATES } from '../../templates/index.js';
 
 const baseProps = () => ({
-  templateName: JRMSU_CLASSIC_TEMPLATE.name,
+  templateId: 'jrmsu-executive',
+  templateName: 'JRMSU Executive',
+  templates: TEMPLATES,
   side: 'front',
   data: { ...JRMSU_CLASSIC_TEMPLATE.defaultData },
   assets: {},
+  onTemplateChange: vi.fn(),
   onSideChange: vi.fn(),
   onDataChange: vi.fn(),
   onAssetChange: vi.fn(),
@@ -65,6 +69,21 @@ describe('EditorPanel', () => {
 
     await user.click(screen.getByRole('button', { name: /download zip/i }));
     expect(props.onDownloadZip).toHaveBeenCalledTimes(1);
+  });
+
+  it('provides an ID Style dropdown to switch between premium styles and JRMSU Classic', async () => {
+    const user = userEvent.setup();
+    const props = baseProps();
+    render(<EditorPanel {...props} />);
+
+    const styleSelect = screen.getByLabelText(/id style/i);
+    expect(styleSelect).toHaveValue('jrmsu-executive');
+
+    await user.selectOptions(styleSelect, 'jrmsu-classic');
+    expect(props.onTemplateChange).toHaveBeenCalledWith('jrmsu-classic');
+
+    await user.selectOptions(styleSelect, 'jrmsu-obsidian');
+    expect(props.onTemplateChange).toHaveBeenCalledWith('jrmsu-obsidian');
   });
 });
 

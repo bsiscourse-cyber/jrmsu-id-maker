@@ -221,13 +221,19 @@ const loadImage = (cache, url) => {
 const cardLayout = (orientation, cornerRadius) => {
   const [width, height] = CARD_SIZES[orientation] || CARD_SIZES.portrait;
   const radius = mix(0.03, Math.min(width, height) * 0.2, clamp(cornerRadius, 0, 1));
-  const slot = { width: 0.34, height: 0.07, y: height / 2 - 0.13 };
-  const ringY = height / 2 - 0.055;
-  return { width, height, radius, slot, ringY, hangY: ringY + RING_RADIUS };
+  const holder = {
+    padX: 0.056,
+    padBottom: 0.056,
+    padTop: 0.235,
+    inset: 0.008
+  };
+  const slot = { width: 0.34, height: 0.068, y: height / 2 + 0.13 };
+  const ringY = height / 2 + 0.21;
+  return { width, height, radius, holder, slot, ringY, hangY: ringY + RING_RADIUS };
 };
 
 const buildCardGeometry = layout => {
-  const { width, height, radius, slot } = layout;
+  const { width, height, radius } = layout;
   const outline = new THREE.Shape();
   traceRoundedRect(
     outline,
@@ -237,16 +243,6 @@ const buildCardGeometry = layout => {
     height - BEVEL * 2,
     Math.max(radius - BEVEL, 0.005)
   );
-  const hole = new THREE.Path();
-  traceRoundedRect(
-    hole,
-    -slot.width / 2 - BEVEL,
-    slot.y - slot.height / 2 - BEVEL,
-    slot.width + BEVEL * 2,
-    slot.height + BEVEL * 2,
-    slot.height / 2 + BEVEL
-  );
-  outline.holes.push(hole);
   const body = new THREE.ExtrudeGeometry(outline, {
     depth: THICKNESS,
     bevelEnabled: true,
@@ -264,6 +260,64 @@ const buildCardGeometry = layout => {
   }
   uv.needsUpdate = true;
   return { body, face };
+};
+
+const buildHolderGeometry = layout => {
+  const { width, height, radius, holder, slot } = layout;
+  const hBevel = 0.009;
+  const hDepth = THICKNESS + 0.012;
+  const outerW = width + holder.padX * 2;
+  const outerH = height + holder.padBottom + holder.padTop;
+  const outerX = -outerW / 2;
+  const outerY = -height / 2 - holder.padBottom;
+  const outerRadius = radius + 0.042;
+
+  const shape = new THREE.Shape();
+  traceRoundedRect(
+    shape,
+    outerX + hBevel,
+    outerY + hBevel,
+    outerW - hBevel * 2,
+    outerH - hBevel * 2,
+    Math.max(outerRadius - hBevel, 0.01)
+  );
+
+  // Open front/back window so the solid PVC card faces remain 100% sharp and unobstructed
+  const winW = width - holder.inset * 2;
+  const winH = height - holder.inset * 2;
+  const cardWindow = new THREE.Path();
+  traceRoundedRect(
+    cardWindow,
+    -winW / 2,
+    -winH / 2,
+    winW,
+    winH,
+    Math.max(radius - holder.inset, 0.005)
+  );
+  shape.holes.push(cardWindow);
+
+  // Lanyard attachment slot punched in the holder's clear top header tab (above the card)
+  const slotHole = new THREE.Path();
+  traceRoundedRect(
+    slotHole,
+    -slot.width / 2 - hBevel * 0.5,
+    slot.y - slot.height / 2 - hBevel * 0.5,
+    slot.width + hBevel,
+    slot.height + hBevel,
+    slot.height / 2 + hBevel * 0.5
+  );
+  shape.holes.push(slotHole);
+
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: hDepth,
+    bevelEnabled: true,
+    bevelThickness: hBevel,
+    bevelSize: hBevel,
+    bevelSegments: 4,
+    curveSegments: 24
+  });
+  geometry.translate(0, 0, -hDepth / 2);
+  return geometry;
 };
 
 const buildClampGeometry = width => {
@@ -839,6 +893,15 @@ const Lanyard = ({
     frontMaterial.onBeforeCompile = injectFoil;
     backMaterial.onBeforeCompile = injectFoil;
     const edgeMaterial = new THREE.MeshPhysicalMaterial();
+    const holderMaterial = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color('#dfe6f0'),
+      transparent: true,
+      opacity: 0.56,
+      roughness: 0.16,
+      metalness: 0.04,
+      clearcoat: 1,
+      clearcoatRoughness: 0.08
+    });
     const metalMaterial = new THREE.MeshStandardMaterial({ metalness: 1 });
     const bandMaterial = new THREE.MeshPhysicalMaterial({
       map: strapTexture,
@@ -855,9 +918,10 @@ const Lanyard = ({
     const bodyMesh = new THREE.Mesh(undefined, edgeMaterial);
     const frontMesh = new THREE.Mesh(undefined, frontMaterial);
     const backMesh = new THREE.Mesh(undefined, backMaterial);
+    const holderMesh = new THREE.Mesh(undefined, holderMaterial);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(RING_RADIUS, RING_TUBE, 18, 72), metalMaterial);
     ring.rotation.y = Math.PI / 2 - 0.7;
-    cardGroup.add(bodyMesh, frontMesh, backMesh, ring);
+    cardGroup.add(bodyMesh, frontMesh, backMesh, holderMesh, ring);
     scene.add(cardGroup);
 
     const bandGeometry = buildBandGeometry(SAMPLES);
@@ -939,7 +1003,7 @@ const Lanyard = ({
       foilUniforms.foilTop.value.set(0.5, 4.5, 8).normalize().transformDirection(camera.matrixWorldInverse);
       const anchorX = ((ANCHORS[s.anchor] ?? 0.5) - 0.5) * viewWidth;
       const anchorY = viewHeight / 2 + 0.2;
-      const cardTop = viewHeight / 2 - viewHeight * mix(0.12, 0.42, clamp(s.strapLength, 0, 1));
+      const cardTop = viewHeight / 2 - viewHeight * mix(0.15, 0.44, clamp(s.strapLength, 0, 1));
       const hangTop = cardTop + (layout.hangY - layout.height / 2);
       sim.anchor.set(anchorX, anchorY, 0);
       configureSimulation(sim, layout, anchorY - hangTop);
@@ -956,9 +1020,11 @@ const Lanyard = ({
         bodyMesh.geometry.dispose();
         frontMesh.geometry.dispose();
         backMesh.geometry.dispose();
+        holderMesh.geometry.dispose();
         bodyMesh.geometry = geometry.body;
         frontMesh.geometry = geometry.face;
         backMesh.geometry = geometry.face.clone();
+        holderMesh.geometry = buildHolderGeometry(layout);
         frontMesh.position.z = THICKNESS / 2 + BEVEL + 0.0006;
         backMesh.rotation.y = Math.PI;
         backMesh.position.z = -(THICKNESS / 2 + BEVEL + 0.0006);
@@ -1187,7 +1253,7 @@ const Lanyard = ({
 
     const pickCard = () => {
       cardGroup.updateMatrixWorld();
-      const hits = raycaster.intersectObjects([bodyMesh, frontMesh, backMesh], false);
+      const hits = raycaster.intersectObjects([bodyMesh, frontMesh, backMesh, holderMesh], false);
       return hits[0] || null;
     };
 
@@ -1301,8 +1367,10 @@ const Lanyard = ({
       canvas.removeEventListener('pointercancel', onPointerUp);
       canvas.removeEventListener('lostpointercapture', onPointerUp);
       canvas.removeEventListener('touchstart', onTouchStart);
-      [bodyMesh, frontMesh, backMesh, ring, clampMesh, eyelet, band].forEach(mesh => mesh.geometry?.dispose());
-      [frontMaterial, backMaterial, edgeMaterial, metalMaterial, bandMaterial].forEach(material => material.dispose());
+      [bodyMesh, frontMesh, backMesh, holderMesh, ring, clampMesh, eyelet, band].forEach(mesh => mesh.geometry?.dispose());
+      [frontMaterial, backMaterial, edgeMaterial, holderMaterial, metalMaterial, bandMaterial].forEach(material =>
+        material.dispose()
+      );
       [frontTexture, backTexture, strapTexture, grain, weave].forEach(texture => texture.dispose());
       imageCache.clear();
       environment.dispose();
