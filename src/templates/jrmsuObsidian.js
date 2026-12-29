@@ -27,7 +27,7 @@ export const JRMSU_OBSIDIAN_TEMPLATE = {
   swatch: ['#0d1526', '#e5be4f'],
   orientation: 'portrait',
   width: 1024,
-  height: 1440,
+  height: 1624,
   defaultSealUrl: './jrmsu-logo.png',
   defaultLanyard: {
     finish: 'metallic',
@@ -38,7 +38,7 @@ export const JRMSU_OBSIDIAN_TEMPLATE = {
   },
   defaultData: { ...JRMSU_DEFAULT_DATA },
 
-  renderFront(ctx, data = {}, assets = {}, size = { width: 1024, height: 1440 }) {
+  renderFront(ctx, data = {}, assets = {}, size = { width: 1024, height: 1624 }) {
     const { width, height } = size;
     const cx = width / 2;
 
@@ -51,7 +51,7 @@ export const JRMSU_OBSIDIAN_TEMPLATE = {
     ctx.fillRect(0, 0, width, height);
 
     // Subtle radial spotlight behind seal and portrait
-    const halo = ctx.createRadialGradient(cx, 380, 40, cx, 420, 620);
+    const halo = ctx.createRadialGradient(cx, 420, 40, cx, 480, 680);
     halo.addColorStop(0, 'rgba(229, 190, 79, 0.14)');
     halo.addColorStop(0.55, 'rgba(30, 58, 122, 0.08)');
     halo.addColorStop(1, 'rgba(7, 13, 26, 0)');
@@ -64,14 +64,14 @@ export const JRMSU_OBSIDIAN_TEMPLATE = {
       spacing: 28,
       lineWidth: 1
     });
-    drawGuillochePattern(ctx, 0, 360, width, 760, {
+    drawGuillochePattern(ctx, 0, 400, width, 860, {
       strokeStyle: 'rgba(243, 213, 122, 0.05)',
       lineWidth: 1.2,
-      count: 8
+      count: 9
     });
 
     // Large embossed watermark seal in center background
-    drawSealImageOrDefault(ctx, assets.seal, cx, 710, 340, { watermark: true, alpha: 0.05 });
+    drawSealImageOrDefault(ctx, assets.seal, cx, 810, 355, { watermark: true, alpha: 0.05 });
 
     // Double hairline metallic gold inner frame
     const goldFrame = createGoldGradient(ctx, 24, 24, width - 24, height - 24);
@@ -89,15 +89,15 @@ export const JRMSU_OBSIDIAN_TEMPLATE = {
     ctx.restore();
 
     // 2. Centered Imperial JRMSU Seal with luminous gold double bezel
-    const sealCy = 136;
-    const sealR = 78;
+    const sealCy = 152;
+    const sealR = 82;
 
     ctx.save();
     ctx.shadowColor = 'rgba(229, 190, 79, 0.28)';
     ctx.shadowBlur = 24;
     ctx.beginPath();
     ctx.arc(cx, sealCy, sealR + 10, 0, Math.PI * 2);
-    ctx.fillStyle = createGoldGradient(ctx, cx - 90, sealCy - 90, cx + 90, sealCy + 90);
+    ctx.fillStyle = createGoldGradient(ctx, cx - 94, sealCy - 94, cx + 94, sealCy + 94);
     ctx.fill();
     ctx.restore();
 
@@ -124,7 +124,7 @@ export const JRMSU_OBSIDIAN_TEMPLATE = {
       );
       ctx.font = `600 ${rSize}px "Plus Jakarta Sans", Inter, sans-serif`;
       ctx.fillStyle = '#e5c66c';
-      drawTrackedText(ctx, republic.toUpperCase(), cx, 248, 3, 'center');
+      drawTrackedText(ctx, republic.toUpperCase(), cx, 272, 3, 'center');
     }
 
     const university = cleanText(data.university);
@@ -139,7 +139,7 @@ export const JRMSU_OBSIDIAN_TEMPLATE = {
       );
       ctx.font = `700 ${uSize}px "Libre Baskerville", Georgia, serif`;
       ctx.fillStyle = '#ffffff';
-      ctx.fillText(university, cx, 294);
+      ctx.fillText(university, cx, 320);
     }
 
     const campus = cleanText(data.campus);
@@ -154,7 +154,7 @@ export const JRMSU_OBSIDIAN_TEMPLATE = {
       );
       ctx.font = `600 ${cSize}px "Plus Jakarta Sans", Inter, sans-serif`;
       ctx.fillStyle = '#f4d981';
-      ctx.fillText(campus, cx, 336);
+      ctx.fillText(campus, cx, 364);
     }
 
     const motto = cleanText(data.motto);
@@ -169,11 +169,11 @@ export const JRMSU_OBSIDIAN_TEMPLATE = {
       );
       ctx.font = `italic 400 ${mSize}px "Libre Baskerville", Georgia, serif`;
       ctx.fillStyle = 'rgba(214, 224, 245, 0.88)';
-      ctx.fillText(motto, cx, 374);
+      ctx.fillText(motto, cx, 404);
     }
 
     // Ornamental gold diamond rule separating header from portrait
-    const ruleY = 406;
+    const ruleY = 440;
     const ruleLeft = ctx.createLinearGradient(120, ruleY, cx - 22, ruleY);
     ruleLeft.addColorStop(0, 'rgba(229, 190, 79, 0)');
     ruleLeft.addColorStop(1, 'rgba(229, 190, 79, 0.85)');
@@ -194,10 +194,10 @@ export const JRMSU_OBSIDIAN_TEMPLATE = {
     ctx.restore();
 
     // 4. Brushed metallic gold portrait frame
-    const frameW = 434;
-    const frameH = 456;
+    const frameW = 452;
+    const frameH = 486;
     const frameX = Math.round((width - frameW) / 2);
-    const frameY = 434;
+    const frameY = 476;
 
     ctx.save();
     ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
@@ -222,14 +222,14 @@ export const JRMSU_OBSIDIAN_TEMPLATE = {
         ctx,
         fullName,
         880,
-        45,
+        47,
         24,
         px => `800 ${px}px "Plus Jakarta Sans", Inter, sans-serif`
       );
       ctx.font = `800 ${nameSize}px "Plus Jakarta Sans", Inter, sans-serif`;
       ctx.fillStyle = '#ffffff';
       ctx.textAlign = 'center';
-      ctx.fillText(fullName, cx, 944);
+      ctx.fillText(fullName, cx, 1026);
     }
 
     const course = cleanText(data.course).toUpperCase();
@@ -238,17 +238,17 @@ export const JRMSU_OBSIDIAN_TEMPLATE = {
         ctx,
         course,
         640,
-        27,
+        28,
         18,
         px => `800 ${px}px "Plus Jakarta Sans", Inter, sans-serif`
       );
       ctx.font = `800 ${courseSize}px "Plus Jakarta Sans", Inter, sans-serif`;
-      const pillW = Math.min(720, Math.max(204, ctx.measureText(course).width + 92));
-      const pillH = 50;
+      const pillW = Math.min(720, Math.max(216, ctx.measureText(course).width + 96));
+      const pillH = 52;
       const pillX = Math.round(cx - pillW / 2);
-      const pillY = 986;
+      const pillY = 1074;
 
-      drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 25);
+      drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 26);
       ctx.fillStyle = createGoldGradient(ctx, pillX, pillY, pillX + pillW, pillY + pillH);
       ctx.fill();
 
@@ -258,10 +258,10 @@ export const JRMSU_OBSIDIAN_TEMPLATE = {
 
     const idNumber = cleanText(data.idNumber);
     if (idNumber) {
-      const barW = 472;
-      const barH = 56;
+      const barW = 486;
+      const barH = 58;
       const barX = Math.round(cx - barW / 2);
-      const barY = 1064;
+      const barY = 1160;
 
       drawRoundedRect(ctx, barX, barY, barW, barH, 14);
       ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
@@ -274,7 +274,7 @@ export const JRMSU_OBSIDIAN_TEMPLATE = {
         ctx,
         idNumber,
         barW - 44,
-        32,
+        34,
         20,
         px => `700 ${px}px "Plus Jakarta Sans", Inter, sans-serif`
       );
@@ -285,9 +285,9 @@ export const JRMSU_OBSIDIAN_TEMPLATE = {
 
     // 6. Embedded Warm-Ivory Executive Signature Plate (ensures dark-ink signatures remain razor sharp!)
     const plateX = 64;
-    const plateY = 1160;
+    const plateY = 1280;
     const plateW = width - 128;
-    const plateH = 220;
+    const plateH = 274;
 
     drawRoundedRect(ctx, plateX, plateY, plateW, plateH, 20);
     ctx.fillStyle = '#f8f6ef';
@@ -302,14 +302,14 @@ export const JRMSU_OBSIDIAN_TEMPLATE = {
         ctx,
         presidentName,
         plateW - 56,
-        32,
+        34,
         19,
         px => `700 ${px}px "Libre Baskerville", Georgia, serif`
       );
       ctx.font = `700 ${pSize}px "Libre Baskerville", Georgia, serif`;
       ctx.fillStyle = '#0b1428';
       ctx.textAlign = 'center';
-      ctx.fillText(presidentName, cx, plateY + 144);
+      ctx.fillText(presidentName, cx, plateY + 180);
     }
 
     const presidentTitle = cleanText(data.presidentTitle);
@@ -318,14 +318,14 @@ export const JRMSU_OBSIDIAN_TEMPLATE = {
         ctx,
         presidentTitle,
         plateW - 56,
-        25,
+        26,
         16,
         px => `italic 400 ${px}px "Libre Baskerville", Georgia, serif`
       );
       ctx.font = `italic 400 ${ptSize}px "Libre Baskerville", Georgia, serif`;
       ctx.fillStyle = '#475569';
       ctx.textAlign = 'center';
-      ctx.fillText(presidentTitle, cx, plateY + 184);
+      ctx.fillText(presidentTitle, cx, plateY + 226);
     }
 
     if (assets.presidentSignature && assets.presidentSignature.width && assets.presidentSignature.height) {
@@ -333,17 +333,17 @@ export const JRMSU_OBSIDIAN_TEMPLATE = {
         ctx,
         assets.presidentSignature,
         cx,
-        plateY + 76,
-        460,
-        126,
+        plateY + 98,
+        480,
+        136,
         data.signatureAdjustments?.presidentSignature
       );
     } else if (presidentName) {
-      drawDefaultSignature(ctx, cx, plateY + 76, 400, 104, 0);
+      drawDefaultSignature(ctx, cx, plateY + 98, 420, 112, 0);
     }
   },
 
-  renderBack(ctx, data = {}, assets = {}, size = { width: 1024, height: 1440 }) {
+  renderBack(ctx, data = {}, assets = {}, size = { width: 1024, height: 1624 }) {
     const { width, height } = size;
     const cx = width / 2;
 
@@ -363,14 +363,14 @@ export const JRMSU_OBSIDIAN_TEMPLATE = {
 
     // 2. Top Obsidian header with JRMSU seal & emergency label
     ctx.beginPath();
-    ctx.arc(92, 74, 41, 0, Math.PI * 2);
-    ctx.fillStyle = createGoldGradient(ctx, 50, 32, 134, 116);
+    ctx.arc(92, 78, 41, 0, Math.PI * 2);
+    ctx.fillStyle = createGoldGradient(ctx, 50, 36, 134, 120);
     ctx.fill();
     ctx.beginPath();
-    ctx.arc(92, 74, 37, 0, Math.PI * 2);
+    ctx.arc(92, 78, 37, 0, Math.PI * 2);
     ctx.fillStyle = '#0b1428';
     ctx.fill();
-    drawSealImageOrDefault(ctx, assets.seal, 92, 74, 35, { watermark: false, alpha: 1 });
+    drawSealImageOrDefault(ctx, assets.seal, 92, 78, 35, { watermark: false, alpha: 1 });
 
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'center';
@@ -386,14 +386,14 @@ export const JRMSU_OBSIDIAN_TEMPLATE = {
       );
       ctx.font = `700 ${ehSize}px "Libre Baskerville", Georgia, serif`;
       ctx.fillStyle = '#f5da80';
-      ctx.fillText(emergencyHeader, cx + 28, 75);
+      ctx.fillText(emergencyHeader, cx + 28, 79);
     }
 
     // 3. Crisp warm-ivory readability panel for contact info, validation sticker, & dark-ink signatures
     const sheetX = 44;
-    const sheetY = 144;
+    const sheetY = 152;
     const sheetW = width - 88;
-    const sheetH = 974;
+    const sheetH = 1112;
 
     drawRoundedRect(ctx, sheetX, sheetY, sheetW, sheetH, 22);
     ctx.fillStyle = '#f8f6ef';
@@ -406,7 +406,7 @@ export const JRMSU_OBSIDIAN_TEMPLATE = {
     ctx.save();
     drawRoundedRect(ctx, sheetX, sheetY, sheetW, sheetH, 22);
     ctx.clip();
-    drawSealImageOrDefault(ctx, assets.seal, cx, sheetY + 540, 310, { watermark: true, alpha: 0.05 });
+    drawSealImageOrDefault(ctx, assets.seal, cx, sheetY + 610, 325, { watermark: true, alpha: 0.05 });
     ctx.restore();
 
     // Emergency Contact info at top of ivory sheet
@@ -414,20 +414,20 @@ export const JRMSU_OBSIDIAN_TEMPLATE = {
     const emergencyAddress = cleanText(data.emergencyAddress);
     const emergencyPhone = cleanText(data.emergencyPhone);
 
-    let cursorY = sheetY + 54;
+    let cursorY = sheetY + 56;
     if (emergencyName) {
       const nSize = fitTextSize(
         ctx,
         emergencyName,
         sheetW - 96,
-        31,
+        32,
         20,
         px => `700 ${px}px "Plus Jakarta Sans", Inter, sans-serif`
       );
       ctx.font = `700 ${nSize}px "Plus Jakarta Sans", Inter, sans-serif`;
       ctx.fillStyle = '#0b1428';
       ctx.fillText(emergencyName, cx, cursorY);
-      cursorY += 42;
+      cursorY += 44;
     }
 
     if (emergencyAddress) {
@@ -456,12 +456,12 @@ export const JRMSU_OBSIDIAN_TEMPLATE = {
 
     // Subtle gold divider beneath emergency block
     ctx.fillStyle = 'rgba(185, 139, 34, 0.35)';
-    ctx.fillRect(sheetX + 72, sheetY + 210, sheetW - 144, 1.5);
+    ctx.fillRect(sheetX + 72, sheetY + 216, sheetW - 144, 1.5);
 
-    // Clean space (sheetY + 224 .. sheetY + 390) reserved for physical sticker
+    // Clean space reserved for physical semester sticker
 
     // Student Signature line
-    const sigLineY = 626;
+    const sigLineY = 716;
     ctx.strokeStyle = '#1e293b';
     ctx.lineWidth = 2.2;
     ctx.beginPath();
@@ -471,9 +471,9 @@ export const JRMSU_OBSIDIAN_TEMPLATE = {
 
     const sigLabel = cleanText(data.studentSignatureLabel);
     if (sigLabel) {
-      ctx.font = '400 30px "Libre Baskerville", Georgia, serif';
+      ctx.font = '400 31px "Libre Baskerville", Georgia, serif';
       ctx.fillStyle = '#475569';
-      ctx.fillText(sigLabel, cx, sigLineY + 38);
+      ctx.fillText(sigLabel, cx, sigLineY + 40);
     }
 
     if (assets.studentSignature && assets.studentSignature.width && assets.studentSignature.height) {
@@ -481,7 +481,7 @@ export const JRMSU_OBSIDIAN_TEMPLATE = {
         ctx,
         assets.studentSignature,
         cx,
-        sigLineY - 36,
+        sigLineY - 38,
         540,
         152,
         data.signatureAdjustments?.studentSignature
@@ -498,7 +498,7 @@ export const JRMSU_OBSIDIAN_TEMPLATE = {
           ctx,
           cleanName,
           sheetW - 64,
-          31,
+          32,
           20,
           px => `700 ${px}px "Libre Baskerville", Georgia, serif`
         );
@@ -512,13 +512,13 @@ export const JRMSU_OBSIDIAN_TEMPLATE = {
           ctx,
           cleanTitle,
           sheetW - 64,
-          27,
+          28,
           17,
           px => `italic 400 ${px}px "Libre Baskerville", Georgia, serif`
         );
         ctx.font = `italic 400 ${tSize}px "Libre Baskerville", Georgia, serif`;
         ctx.fillStyle = '#475569';
-        ctx.fillText(cleanTitle, cx, baseY + 52);
+        ctx.fillText(cleanTitle, cx, baseY + 54);
       }
 
       if (sigImage && sigImage.width && sigImage.height) {
@@ -533,27 +533,27 @@ export const JRMSU_OBSIDIAN_TEMPLATE = {
       data.officialOneTitle,
       assets.officialOneSignature,
       data.signatureAdjustments?.officialOneSignature,
-      816,
+      930,
       1
     );
 
     ctx.fillStyle = 'rgba(185, 139, 34, 0.45)';
-    ctx.fillRect(cx - 80, 912, 160, 1.5);
+    ctx.fillRect(cx - 80, 1036, 160, 1.5);
 
     drawSignatory(
       data.officialTwoName,
       data.officialTwoTitle,
       assets.officialTwoSignature,
       data.signatureAdjustments?.officialTwoSignature,
-      1018,
+      1158,
       2
     );
 
     // 4. Bottom obsidian security deck — Gold-framed notice + crisp QR code
     const barX = 44;
-    const barY = 1200;
+    const barY = 1368;
     const barW = 648;
-    const barH = 166;
+    const barH = 176;
 
     drawRoundedRect(ctx, barX, barY, barW, barH, 18);
     ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
@@ -575,7 +575,7 @@ export const JRMSU_OBSIDIAN_TEMPLATE = {
       );
       ctx.font = `700 ${ntSize}px "Libre Baskerville", Georgia, serif`;
       ctx.fillStyle = '#f5da80';
-      ctx.fillText(noticeTitle, barCenterX, barY + 62);
+      ctx.fillText(noticeTitle, barCenterX, barY + 66);
     }
 
     const noticeSubtitle = cleanText(data.noticeSubtitle);
@@ -590,7 +590,7 @@ export const JRMSU_OBSIDIAN_TEMPLATE = {
       );
       ctx.font = `600 ${nsSize}px "Plus Jakarta Sans", Inter, sans-serif`;
       ctx.fillStyle = 'rgba(232, 238, 248, 0.9)';
-      ctx.fillText(noticeSubtitle, barCenterX, barY + 114);
+      ctx.fillText(noticeSubtitle, barCenterX, barY + 120);
     }
 
     // Scannable QR code in gold-trimmed white frame
@@ -599,7 +599,7 @@ export const JRMSU_OBSIDIAN_TEMPLATE = {
     if (shouldShowQr && qrPayload) {
       const qrSize = 236;
       const qrX = 732;
-      const qrY = 1152;
+      const qrY = 1314;
 
       drawRoundedRect(ctx, qrX - 10, qrY - 10, qrSize + 20, qrSize + 20, 18);
       ctx.fillStyle = '#ffffff';

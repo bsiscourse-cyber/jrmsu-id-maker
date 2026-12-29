@@ -48,7 +48,7 @@ export const JRMSU_CLASSIC_TEMPLATE = {
   swatch: ['#0572ce', '#f8d41f'],
   orientation: 'portrait',
   width: 1024,
-  height: 1440,
+  height: 1624,
   defaultSealUrl: './jrmsu-logo.png',
   defaultLanyard: {
     finish: 'glossy',
@@ -82,45 +82,45 @@ export const JRMSU_CLASSIC_TEMPLATE = {
     qrValue: ''
   },
 
-  renderFront(ctx, data = {}, assets = {}, size = { width: 1024, height: 1440 }) {
+  renderFront(ctx, data = {}, assets = {}, size = { width: 1024, height: 1624 }) {
     const { width, height } = size;
     const cx = width / 2;
 
-    // 1. Top royal-blue header band (0..180) — matches exact reference height (~12.5%)
-    const topBlue = ctx.createLinearGradient(0, 0, 0, 180);
+    // 1. Top royal-blue header band (0..194) — CR80 proportioned
+    const topBlue = ctx.createLinearGradient(0, 0, 0, 194);
     topBlue.addColorStop(0, '#0a88e8');
     topBlue.addColorStop(1, '#0472cf');
     ctx.fillStyle = topBlue;
-    ctx.fillRect(0, 0, width, 180);
+    ctx.fillRect(0, 0, width, 194);
 
     // Subtle tiled watermark on top blue header too (matching authentic print)
     ctx.save();
     ctx.beginPath();
-    ctx.rect(0, 0, width, 180);
+    ctx.rect(0, 0, width, 194);
     ctx.clip();
     for (let col = 0; col < 7; col++) {
-      drawSealImageOrDefault(ctx, assets.seal, col * 164 + 68, 90, 52, { watermark: true, alpha: 0.06 });
+      drawSealImageOrDefault(ctx, assets.seal, col * 164 + 68, 97, 52, { watermark: true, alpha: 0.06 });
     }
     ctx.restore();
 
-    // 2. Crisp white divider stripe above yellow banner (180..190)
+    // 2. Crisp white divider stripe above yellow banner (194..204)
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 180, width, 10);
+    ctx.fillRect(0, 194, width, 10);
 
-    // 3. University yellow/gold header banner (190..436)
-    const bannerGold = ctx.createLinearGradient(0, 190, 0, 436);
+    // 3. University yellow/gold header banner (204..462)
+    const bannerGold = ctx.createLinearGradient(0, 204, 0, 462);
     bannerGold.addColorStop(0, '#fee238');
     bannerGold.addColorStop(0.6, '#f8d41f');
     bannerGold.addColorStop(1, '#f0c512');
     ctx.fillStyle = bannerGold;
-    ctx.fillRect(0, 190, width, 246);
+    ctx.fillRect(0, 204, width, 258);
 
-    // 4. Official circular JRMSU seal at exact reference size & position (large, overlapping white divider onto top of yellow band)
+    // 4. Official circular JRMSU seal overlapping white divider onto top of yellow band
     ctx.save();
     ctx.shadowColor = 'rgba(0, 24, 68, 0.2)';
     ctx.shadowBlur = 10;
     ctx.shadowOffsetY = 3;
-    drawSealImageOrDefault(ctx, assets.seal, cx, 114, 104, { watermark: false, alpha: 1 });
+    drawSealImageOrDefault(ctx, assets.seal, cx, 124, 106, { watermark: false, alpha: 1 });
     ctx.restore();
 
     // Gold banner typography matching exact reference hierarchy & alignment
@@ -132,7 +132,7 @@ export const JRMSU_CLASSIC_TEMPLATE = {
       const rSize = fitTextSize(ctx, republic, 900, 35, 22, px => `700 ${px}px "Libre Baskerville", Georgia, serif`);
       ctx.font = `700 ${rSize}px "Libre Baskerville", Georgia, serif`;
       ctx.fillStyle = '#534510';
-      ctx.fillText(republic, cx, 250);
+      ctx.fillText(republic, cx, 268);
     }
 
     const university = cleanText(data.university);
@@ -147,7 +147,7 @@ export const JRMSU_CLASSIC_TEMPLATE = {
       );
       ctx.font = `700 ${uSize}px "Libre Baskerville", Georgia, serif`;
       ctx.fillStyle = '#3d330b';
-      ctx.fillText(university, cx, 298);
+      ctx.fillText(university, cx, 318);
     }
 
     const campus = cleanText(data.campus);
@@ -155,7 +155,7 @@ export const JRMSU_CLASSIC_TEMPLATE = {
       const cSize = fitTextSize(ctx, campus, 880, 36, 22, px => `700 ${px}px "Libre Baskerville", Georgia, serif`);
       ctx.font = `700 ${cSize}px "Libre Baskerville", Georgia, serif`;
       ctx.fillStyle = '#4e4110';
-      ctx.fillText(campus, cx, 346);
+      ctx.fillText(campus, cx, 368);
     }
 
     const motto = cleanText(data.motto);
@@ -163,42 +163,42 @@ export const JRMSU_CLASSIC_TEMPLATE = {
       const mSize = fitTextSize(ctx, motto, 920, 38, 22, px => `400 ${px}px "UnifrakturMaguntia", Georgia, serif`);
       ctx.font = `400 ${mSize}px "UnifrakturMaguntia", Georgia, serif`;
       ctx.fillStyle = '#d1342c';
-      ctx.fillText(motto, cx, 396);
+      ctx.fillText(motto, cx, 420);
     }
 
-    // 5. Crisp white divider stripe below yellow banner (436..446)
+    // 5. Crisp white divider stripe below yellow banner (462..472)
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 436, width, 10);
+    ctx.fillRect(0, 462, width, 10);
 
-    // 6. Royal blue main body (446..1202)
-    const bodyBlue = ctx.createLinearGradient(0, 446, 0, 1202);
+    // 6. Royal blue main body (472..1358)
+    const bodyBlue = ctx.createLinearGradient(0, 472, 0, 1358);
     bodyBlue.addColorStop(0, '#0786e6');
     bodyBlue.addColorStop(0.55, '#0572ce');
     bodyBlue.addColorStop(1, '#0462b8');
     ctx.fillStyle = bodyBlue;
-    ctx.fillRect(0, 446, width, 756);
+    ctx.fillRect(0, 472, width, 886);
 
     // Repeating circular seal watermark grid clipped to blue body
     ctx.save();
     ctx.beginPath();
-    ctx.rect(0, 446, width, 756);
+    ctx.rect(0, 472, width, 886);
     ctx.clip();
     const stepX = 164;
     const stepY = 160;
-    for (let row = 0; row < 5; row++) {
+    for (let row = 0; row < 6; row++) {
       for (let col = 0; col < 7; col++) {
         const wx = col * stepX + 68;
-        const wy = 514 + row * stepY;
+        const wy = 538 + row * stepY;
         drawSealImageOrDefault(ctx, assets.seal, wx, wy, 56, { watermark: true, alpha: 0.08 });
       }
     }
     ctx.restore();
 
     // Centered crisp square/vertical 2x2 student photo (sharp edges, matching reference)
-    const photoW = 486;
-    const photoH = 490;
+    const photoW = 500;
+    const photoH = 510;
     const photoX = Math.round((width - photoW) / 2);
-    const photoY = 474;
+    const photoY = 516;
 
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(photoX, photoY, photoW, photoH);
@@ -221,13 +221,13 @@ export const JRMSU_CLASSIC_TEMPLATE = {
         ctx,
         idNumber,
         900,
-        42,
+        44,
         24,
         px => `700 ${px}px "Libre Baskerville", Georgia, serif`
       );
       ctx.font = `700 ${idSize}px "Libre Baskerville", Georgia, serif`;
       ctx.fillStyle = '#ffffff';
-      ctx.fillText(idNumber, cx, 1012);
+      ctx.fillText(idNumber, cx, 1100);
     }
 
     const fullName = cleanText(data.fullName).toUpperCase();
@@ -236,13 +236,13 @@ export const JRMSU_CLASSIC_TEMPLATE = {
         ctx,
         fullName,
         920,
-        48,
+        50,
         26,
         px => `700 ${px}px "Libre Baskerville", Georgia, serif`
       );
       ctx.font = `700 ${nameSize}px "Libre Baskerville", Georgia, serif`;
       ctx.fillStyle = '#ffffff';
-      ctx.fillText(fullName, cx, 1072);
+      ctx.fillText(fullName, cx, 1172);
     }
 
     const course = cleanText(data.course).toUpperCase();
@@ -251,31 +251,31 @@ export const JRMSU_CLASSIC_TEMPLATE = {
         ctx,
         course,
         860,
-        46,
+        48,
         24,
         px => `700 ${px}px "Libre Baskerville", Georgia, serif`
       );
       ctx.font = `700 ${courseSize}px "Libre Baskerville", Georgia, serif`;
       ctx.fillStyle = '#ffffff';
-      ctx.fillText(course, cx, 1132);
+      ctx.fillText(course, cx, 1244);
     }
     ctx.restore();
 
-    // 7. Double white stripe accent above bottom yellow footer (1202..1236) matching reference
+    // 7. Double white stripe accent above bottom yellow footer (1358..1394)
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 1202, width, 16);
+    ctx.fillRect(0, 1358, width, 16);
     ctx.fillStyle = '#066bc4';
-    ctx.fillRect(0, 1218, width, 10);
+    ctx.fillRect(0, 1374, width, 10);
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 1228, width, 8);
+    ctx.fillRect(0, 1384, width, 10);
 
-    // 8. Bottom university yellow footer (1236..1440)
-    const footerGold = ctx.createLinearGradient(0, 1236, 0, height);
+    // 8. Bottom university yellow footer (1394..1624)
+    const footerGold = ctx.createLinearGradient(0, 1394, 0, height);
     footerGold.addColorStop(0, '#fee238');
     footerGold.addColorStop(0.6, '#f8d41f');
     footerGold.addColorStop(1, '#efc210');
     ctx.fillStyle = footerGold;
-    ctx.fillRect(0, 1236, width, height - 1236);
+    ctx.fillRect(0, 1394, width, height - 1394);
 
     const presidentName = cleanText(data.presidentName);
     if (presidentName) {
@@ -289,7 +289,7 @@ export const JRMSU_CLASSIC_TEMPLATE = {
       );
       ctx.font = `400 ${pSize}px "Libre Baskerville", Georgia, serif`;
       ctx.fillStyle = '#3b320d';
-      ctx.fillText(presidentName, cx, 1344);
+      ctx.fillText(presidentName, cx, 1516);
     }
 
     const presidentTitle = cleanText(data.presidentTitle);
@@ -304,26 +304,26 @@ export const JRMSU_CLASSIC_TEMPLATE = {
       );
       ctx.font = `400 ${ptSize}px "Libre Baskerville", Georgia, serif`;
       ctx.fillStyle = '#3b320d';
-      ctx.fillText(presidentTitle, cx, 1396);
+      ctx.fillText(presidentTitle, cx, 1572);
     }
 
-    // President signature drawn OVER top of footer & overlapping name slightly (just like the reference)
+    // President signature drawn OVER top of footer & overlapping name slightly
     if (assets.presidentSignature && assets.presidentSignature.width && assets.presidentSignature.height) {
       drawTransformedSignature(
         ctx,
         assets.presidentSignature,
         cx,
-        1292,
+        1456,
         540,
         148,
         data.signatureAdjustments?.presidentSignature
       );
     } else if (presidentName) {
-      drawDefaultSignature(ctx, cx, 1290, 500, 126, 0);
+      drawDefaultSignature(ctx, cx, 1454, 500, 126, 0);
     }
   },
 
-  renderBack(ctx, data = {}, assets = {}, size = { width: 1024, height: 1440 }) {
+  renderBack(ctx, data = {}, assets = {}, size = { width: 1024, height: 1624 }) {
     const { width, height } = size;
     const cx = width / 2;
 
@@ -331,14 +331,14 @@ export const JRMSU_CLASSIC_TEMPLATE = {
     ctx.fillStyle = '#fafaf8';
     ctx.fillRect(0, 0, width, height);
 
-    // Large faint centered official university seal watermark matching exact reference scale
-    drawSealImageOrDefault(ctx, assets.seal, cx, 780, 360, { watermark: true, alpha: 0.065 });
+    // Large faint centered official university seal watermark
+    drawSealImageOrDefault(ctx, assets.seal, cx, 860, 365, { watermark: true, alpha: 0.065 });
 
-    // 2. Top crimson rounded pill at exact reference top position (y = 42..110)
+    // 2. Top crimson rounded pill (y = 50..120)
     const pillW = 656;
-    const pillH = 68;
+    const pillH = 70;
     const pillX = (width - pillW) / 2;
-    const pillY = 42;
+    const pillY = 50;
     drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 10);
     ctx.fillStyle = '#d1333b';
     ctx.fill();
@@ -360,25 +360,25 @@ export const JRMSU_CLASSIC_TEMPLATE = {
       ctx.fillText(emergencyHeader, cx, pillY + pillH / 2 + 1);
     }
 
-    // 3. Centered emergency contact details right below red pill (y = 148..250)
+    // 3. Centered emergency contact details right below red pill
     const emergencyName = cleanText(data.emergencyName);
     const emergencyAddress = cleanText(data.emergencyAddress);
     const emergencyPhone = cleanText(data.emergencyPhone);
 
-    let cursorY = 148;
+    let cursorY = 166;
     if (emergencyName) {
       const nSize = fitTextSize(
         ctx,
         emergencyName,
         840,
-        30,
+        31,
         20,
         px => `600 ${px}px "Plus Jakarta Sans", Inter, sans-serif`
       );
       ctx.font = `600 ${nSize}px "Plus Jakarta Sans", Inter, sans-serif`;
       ctx.fillStyle = '#2d2d2a';
       ctx.fillText(emergencyName, cx, cursorY);
-      cursorY += 42;
+      cursorY += 44;
     }
 
     if (emergencyAddress) {
@@ -402,13 +402,13 @@ export const JRMSU_CLASSIC_TEMPLATE = {
       );
       ctx.font = `500 ${pSize}px "Plus Jakarta Sans", Inter, sans-serif`;
       ctx.fillStyle = '#2f2f2c';
-      ctx.fillText(emergencyPhone, cx, cursorY + 2);
+      ctx.fillText(emergencyPhone, cx, cursorY + 4);
     }
 
-    // 4. Open breathing space (y = 280..570) intentionally left clean for the school's physical ENROLLED sticker
+    // 4. Open breathing space (y = 310..640) intentionally left clean for the school's physical ENROLLED sticker
 
-    // 5. Student's Signature line matching reference width (~78% of card width) & vertical position
-    const sigLineY = 640;
+    // 5. Student's Signature line
+    const sigLineY = 724;
     ctx.strokeStyle = '#383835';
     ctx.lineWidth = 2.4;
     ctx.beginPath();
@@ -420,7 +420,7 @@ export const JRMSU_CLASSIC_TEMPLATE = {
     if (sigLabel) {
       ctx.font = '400 33px "Libre Baskerville", Georgia, serif';
       ctx.fillStyle = '#333330';
-      ctx.fillText(sigLabel, cx, sigLineY + 40);
+      ctx.fillText(sigLabel, cx, sigLineY + 42);
     }
 
     if (assets.studentSignature && assets.studentSignature.width && assets.studentSignature.height) {
@@ -428,14 +428,14 @@ export const JRMSU_CLASSIC_TEMPLATE = {
         ctx,
         assets.studentSignature,
         cx,
-        sigLineY - 36,
+        sigLineY - 38,
         580,
         164,
         data.signatureAdjustments?.studentSignature
       );
     }
 
-    // 6. Stacked school signatories matching exact reference spacing
+    // 6. Stacked school signatories matching CR80 proportions
     const drawSignatory = (name, title, sigImage, sigAdjust, baseY, variant) => {
       const cleanName = cleanText(name);
       const cleanTitle = cleanText(title);
@@ -480,7 +480,7 @@ export const JRMSU_CLASSIC_TEMPLATE = {
       data.officialOneTitle,
       assets.officialOneSignature,
       data.signatureAdjustments?.officialOneSignature,
-      844,
+      948,
       1
     );
     drawSignatory(
@@ -488,15 +488,15 @@ export const JRMSU_CLASSIC_TEMPLATE = {
       data.officialTwoTitle,
       assets.officialTwoSignature,
       data.signatureAdjustments?.officialTwoSignature,
-      1060,
+      1186,
       2
     );
 
     // 7. Bottom-left crimson NON-TRANSFERABLE banner flush to left edge (0..720)
     const barX = 0;
-    const barY = 1266;
+    const barY = 1434;
     const barW = 720;
-    const barH = 128;
+    const barH = 132;
     drawRightRoundedRect(ctx, barX, barY, barW, barH, 14);
     ctx.fillStyle = '#d1333b';
     ctx.fill();
@@ -514,7 +514,7 @@ export const JRMSU_CLASSIC_TEMPLATE = {
       );
       ctx.font = `700 ${ntSize}px "Libre Baskerville", Georgia, serif`;
       ctx.fillStyle = '#ffffff';
-      ctx.fillText(noticeTitle, barCenterX, barY + 50);
+      ctx.fillText(noticeTitle, barCenterX, barY + 52);
     }
 
     const noticeSubtitle = cleanText(data.noticeSubtitle);
@@ -529,7 +529,7 @@ export const JRMSU_CLASSIC_TEMPLATE = {
       );
       ctx.font = `600 ${nsSize}px "Plus Jakarta Sans", Inter, sans-serif`;
       ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
-      ctx.fillText(noticeSubtitle, barCenterX, barY + 96);
+      ctx.fillText(noticeSubtitle, barCenterX, barY + 98);
     }
 
     // 8. Scannable JRMSU QR code in bottom-right corner with centered university seal
@@ -540,7 +540,7 @@ export const JRMSU_CLASSIC_TEMPLATE = {
         ctx,
         qrPayload,
         742,
-        1154,
+        1318,
         252,
         (sealCx, sealCy, sealR) =>
           drawSealImageOrDefault(ctx, assets.seal, sealCx, sealCy, sealR, { watermark: false, alpha: 1 }),

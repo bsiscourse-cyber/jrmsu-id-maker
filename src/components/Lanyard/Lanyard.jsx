@@ -6,9 +6,10 @@ import * as THREE from 'three';
 import { createBoundedImageCache, sideFromTurn, shouldFlipToSide } from './sideSync';
 import './Lanyard.css';
 
+// ISO/IEC 7810 ID-1 (CR80 standard PVC ID card): 53.98 mm x 85.60 mm (ratio 1.5858)
 const CARD_SIZES = {
-  portrait: [1.6, 2.25],
-  landscape: [2.25, 1.6]
+  portrait: [1.52, 2.41],
+  landscape: [2.41, 1.52]
 };
 const ANCHORS = { left: 0.27, center: 0.5, right: 0.73 };
 const THICKNESS = 0.018;

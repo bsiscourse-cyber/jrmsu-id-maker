@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createZipBlob, dataUrlToUint8Array } from '../utils/zip.js';
+import { CR80_CANVAS_HEIGHT, CR80_CANVAS_WIDTH, injectPngPhysicalSize } from '../utils/pngDpi.js';
 
 const imagePromiseCache = new Map();
 const imageResolvedCache = new Map();
@@ -105,8 +106,8 @@ export const useCardTextures = (template, data, assetUrls = {}, lanyardStyle = {
 
       const paint = () => {
         if (cancelled) return;
-        const width = template.width || 1024;
-        const height = template.height || 1440;
+        const width = template.width || CR80_CANVAS_WIDTH;
+        const height = template.height || CR80_CANVAS_HEIGHT;
 
         if (!frontCanvasRef.current) frontCanvasRef.current = document.createElement('canvas');
         if (!backCanvasRef.current) backCanvasRef.current = document.createElement('canvas');
@@ -200,12 +201,17 @@ export const useCardTextures = (template, data, assetUrls = {}, lanyardStyle = {
   const downloadFace = useCallback((side = 'front', filename) => {
     const href = side === 'back' ? latestUrlsRef.current.backUrl : latestUrlsRef.current.frontUrl;
     if (!href || typeof document === 'undefined') return;
+    const rawBytes = dataUrlToUint8Array(href);
+    const pngBytes = rawBytes ? injectPngPhysicalSize(rawBytes) : null;
+    const useBlob = pngBytes && pngBytes !== rawBytes && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function';
+    const objectUrl = useBlob ? URL.createObjectURL(new Blob([pngBytes], { type: 'image/png' })) : null;
     const link = document.createElement('a');
-    link.href = href;
+    link.href = objectUrl || href;
     link.download = filename || `student-id-${side}.png`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    if (objectUrl) setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
   }, []);
 
   const downloadZip = useCallback((filename = 'student-id.zip') => {
@@ -216,9 +222,9 @@ export const useCardTextures = (template, data, assetUrls = {}, lanyardStyle = {
 
     const files = [];
     const frontBytes = dataUrlToUint8Array(currentFront);
-    if (frontBytes) files.push({ name: `${baseName}-front.png`, data: frontBytes });
+    if (frontBytes) files.push({ name: `${baseName}-front.png`, data: injectPngPhysicalSize(frontBytes) });
     const backBytes = dataUrlToUint8Array(currentBack);
-    if (backBytes) files.push({ name: `${baseName}-back.png`, data: backBytes });
+    if (backBytes) files.push({ name: `${baseName}-back.png`, data: injectPngPhysicalSize(backBytes) });
     if (files.length === 0) return;
 
     const blob = createZipBlob(files);

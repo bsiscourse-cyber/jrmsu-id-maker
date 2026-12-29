@@ -85,7 +85,7 @@ describe('Template Registry', () => {
     const tpl = getTemplateById('jrmsu-classic');
     expect(tpl).toBe(JRMSU_CLASSIC_TEMPLATE);
     expect(tpl.width).toBe(1024);
-    expect(tpl.height).toBe(1440);
+    expect(tpl.height).toBe(1624);
     expect(tpl.orientation).toBe('portrait');
     expect(getTemplateById('non-existent-id')).toBe(JRMSU_EXECUTIVE_TEMPLATE);
   });
@@ -116,7 +116,7 @@ describe('Canvas Typography Utilities', () => {
 describe('JRMSU Classic Canvas Renderer', () => {
   it('renders front face matching exact reference proportions with large top seal', () => {
     const ctx = createMockCtx();
-    JRMSU_CLASSIC_TEMPLATE.renderFront(ctx, JRMSU_CLASSIC_TEMPLATE.defaultData, {}, { width: 1024, height: 1440 });
+    JRMSU_CLASSIC_TEMPLATE.renderFront(ctx, JRMSU_CLASSIC_TEMPLATE.defaultData, {}, { width: 1024, height: 1624 });
     const drawn = ctx.texts.map(item => item.text);
 
     expect(drawn).toContain('Republic of the Philippines');
@@ -136,7 +136,7 @@ describe('JRMSU Classic Canvas Renderer', () => {
 
   it('renders back face with emergency contact, student signature, stacked signatories, scannable QR code, and omits ENROLLED sticker', () => {
     const ctx = createMockCtx();
-    JRMSU_CLASSIC_TEMPLATE.renderBack(ctx, JRMSU_CLASSIC_TEMPLATE.defaultData, {}, { width: 1024, height: 1440 });
+    JRMSU_CLASSIC_TEMPLATE.renderBack(ctx, JRMSU_CLASSIC_TEMPLATE.defaultData, {}, { width: 1024, height: 1624 });
     const drawn = ctx.texts.map(item => item.text);
 
     expect(drawn).toContain('In case of emergency, please contact:');
@@ -153,8 +153,8 @@ describe('JRMSU Classic Canvas Renderer', () => {
     const joined = drawn.join(' ').toUpperCase();
     expect(joined).not.toContain('ENROLLED');
 
-    // Verify QR code modules were drawn in the bottom-right corner (x >= 740, y >= 1150)
-    const qrModules = ctx.rects.filter(r => r.x >= 742 && r.y >= 1154 && r.w < 20 && r.h < 20);
+    // Verify QR code modules were drawn in the bottom-right corner (x >= 740, y >= 1310)
+    const qrModules = ctx.rects.filter(r => r.x >= 742 && r.y >= 1318 && r.w < 20 && r.h < 20);
     expect(qrModules.length).toBeGreaterThan(100);
 
     const deanText = ctx.texts.find(item => item.text === 'GEMARIE B. BAQUILLER, E.M.D');
@@ -167,8 +167,8 @@ describe('JRMSU Classic Canvas Renderer', () => {
     const frontCtx = createMockCtx();
     const backCtx = createMockCtx();
 
-    expect(() => JRMSU_CLASSIC_TEMPLATE.renderFront(frontCtx, emptyData, {}, { width: 1024, height: 1440 })).not.toThrow();
-    expect(() => JRMSU_CLASSIC_TEMPLATE.renderBack(backCtx, emptyData, {}, { width: 1024, height: 1440 })).not.toThrow();
+    expect(() => JRMSU_CLASSIC_TEMPLATE.renderFront(frontCtx, emptyData, {}, { width: 1024, height: 1624 })).not.toThrow();
+    expect(() => JRMSU_CLASSIC_TEMPLATE.renderBack(backCtx, emptyData, {}, { width: 1024, height: 1624 })).not.toThrow();
 
     const allDrawn = [...frontCtx.texts, ...backCtx.texts].map(item => item.text).join(' ');
     expect(allDrawn).not.toContain('undefined');
@@ -190,7 +190,7 @@ describe('JRMSU Classic Canvas Renderer', () => {
         noticeSubtitle: 'VALID FOR CURRENT TERM'
       },
       {},
-      { width: 1024, height: 1440 }
+      { width: 1024, height: 1624 }
     );
     const backTexts = backCtx.texts.map(item => item.text);
     expect(backTexts).toContain('Emergency Contact:');
@@ -218,11 +218,11 @@ describe('Premium JRMSU Canvas Renderers', () => {
     template => {
       expect(template.defaultSealUrl).toBe('./jrmsu-logo.png');
       expect(template.width).toBe(1024);
-      expect(template.height).toBe(1440);
+      expect(template.height).toBe(1624);
       expect(template.orientation).toBe('portrait');
 
       const frontCtx = createMockCtx();
-      template.renderFront(frontCtx, template.defaultData, {}, { width: 1024, height: 1440 });
+      template.renderFront(frontCtx, template.defaultData, {}, { width: 1024, height: 1624 });
       const frontJoined = frontCtx.texts.map(item => item.text).join(' ').toUpperCase();
 
       expect(frontJoined).toContain('REPUBLIC OF THE PHILIPPINES');
@@ -237,7 +237,7 @@ describe('Premium JRMSU Canvas Renderers', () => {
       expect(frontCtx.arcs.some(arc => arc.r >= 70)).toBe(true);
 
       const backCtx = createMockCtx();
-      template.renderBack(backCtx, template.defaultData, {}, { width: 1024, height: 1440 });
+      template.renderBack(backCtx, template.defaultData, {}, { width: 1024, height: 1624 });
       const backTexts = backCtx.texts.map(item => item.text);
       expect(backTexts).toContain('In case of emergency, please contact:');
       expect(backTexts).toContain(template.defaultData.emergencyName);
@@ -248,7 +248,7 @@ describe('Premium JRMSU Canvas Renderers', () => {
       expect(backTexts).toContain('NON-TRANSFERABLE');
       expect(backTexts.join(' ').toUpperCase()).not.toContain('ENROLLED');
 
-      const qrModules = backCtx.rects.filter(r => r.x >= 720 && r.y >= 1140 && r.w < 20 && r.h < 20);
+      const qrModules = backCtx.rects.filter(r => r.x >= 720 && r.y >= 1310 && r.w < 20 && r.h < 20);
       expect(qrModules.length).toBeGreaterThan(100);
 
       const strapCtx = createMockCtx();
@@ -260,8 +260,8 @@ describe('Premium JRMSU Canvas Renderers', () => {
       const emptyData = Object.fromEntries(Object.keys(template.defaultData).map(k => [k, '']));
       const emptyFront = createMockCtx();
       const emptyBack = createMockCtx();
-      expect(() => template.renderFront(emptyFront, emptyData, {}, { width: 1024, height: 1440 })).not.toThrow();
-      expect(() => template.renderBack(emptyBack, emptyData, {}, { width: 1024, height: 1440 })).not.toThrow();
+      expect(() => template.renderFront(emptyFront, emptyData, {}, { width: 1024, height: 1624 })).not.toThrow();
+      expect(() => template.renderBack(emptyBack, emptyData, {}, { width: 1024, height: 1624 })).not.toThrow();
       const emptyJoined = [...emptyFront.texts, ...emptyBack.texts].map(item => item.text).join(' ');
       expect(emptyJoined).not.toContain('undefined');
       expect(emptyJoined).not.toContain('NaN');
